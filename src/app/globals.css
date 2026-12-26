@@ -1,26 +1,103 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Seraya design tokens — source: Stitch "Seraya E-Commerce Storefront" DESIGN.md */
+@theme {
+  --color-cream: #faf7f2;
+  --color-sand: #efebe5;
+  --color-line: #e2ddd5;
+  --color-ink: #1c1a17;
+  --color-stone: #6e675f;
+  --color-terracotta: #b5462b;
+  --color-terracotta-dark: #963822;
+  --color-turmeric: #e3a72f;
+  --color-forest: #2f5d46;
+  --color-charcoal: #2a2723;
+  --color-danger: #b42318;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --text-display: 72px;
+  --text-display--line-height: 76px;
+  --text-display--letter-spacing: -0.02em;
+  --text-display-mobile: 32px;
+  --text-display-mobile--line-height: 38px;
+  --text-display-mobile--letter-spacing: -0.02em;
+  --text-h1: 48px;
+  --text-h1--line-height: 54px;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h1-mobile: 32px;
+  --text-h1-mobile--line-height: 38px;
+  --text-h1-mobile--letter-spacing: -0.015em;
+  --text-h2: 36px;
+  --text-h2--line-height: 42px;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2-mobile: 26px;
+  --text-h2-mobile--line-height: 32px;
+  --text-h2-mobile--letter-spacing: -0.01em;
+  --text-h3: 20px;
+  --text-h3--line-height: 28px;
+  --text-h3-mobile: 18px;
+  --text-h3-mobile--line-height: 24px;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body-mobile: 15px;
+  --text-body-mobile--line-height: 22px;
+  --text-small: 14px;
+  --text-small--line-height: 20px;
+  --text-small-mobile: 13px;
+  --text-small-mobile--line-height: 18px;
+  --text-overline: 12px;
+  --text-overline--line-height: 16px;
+  --text-overline--letter-spacing: 0.12em;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-turmeric);
+  color: var(--color-ink);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
