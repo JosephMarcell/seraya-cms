@@ -24,12 +24,12 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   // Always run one hash comparison so response time doesn't reveal which emails exist.
   const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok || !user.active) {
-    return { error: "Email atau password salah.", email };
+    return { error: "Invalid email or password.", email };
   }
 
   await createSession(user.id);
   await db.update(schema.adminUsers).set({ lastLoginAt: new Date() }).where(eq(schema.adminUsers.id, user.id));
-  await logAudit(user.id, "auth.login", "Masuk ke admin");
+  await logAudit(user.id, "auth.login", "Signed in to admin");
 
   const next = String(formData.get("next") ?? "");
   redirect(next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin");
@@ -38,6 +38,6 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 export async function logout(): Promise<void> {
   const user = await getCurrentUser();
   await deleteSession();
-  if (user) await logAudit(user.id, "auth.logout", "Keluar dari admin");
+  if (user) await logAudit(user.id, "auth.logout", "Signed out of admin");
   redirect("/admin/login");
 }

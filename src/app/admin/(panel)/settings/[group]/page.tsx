@@ -12,7 +12,7 @@ import { isSettingsGroup, settingsGroups, type SettingsGroup, type SiteSettings 
 
 export async function generateMetadata({ params }: PageProps<"/admin/settings/[group]">) {
   const { group } = await params;
-  return { title: isSettingsGroup(group) ? settingsGroups[group].label : "Pengaturan" };
+  return { title: isSettingsGroup(group) ? settingsGroups[group].label : "Settings" };
 }
 
 /** The storefront page that best shows the group being edited. */

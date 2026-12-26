@@ -102,7 +102,7 @@ export function SaveBar({
   onSave,
   onReset,
   errorCount,
-  saveLabel = "Simpan draft",
+  saveLabel = "Save draft",
 }: {
   dirty: boolean;
   pending: boolean;
@@ -115,11 +115,11 @@ export function SaveBar({
     <div className="sticky bottom-4 z-10 mt-6 flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
       <span className="text-sm text-neutral-500">
         {errorCount > 0 ? (
-          <span className="text-red-600">{errorCount} isian perlu diperbaiki</span>
+          <span className="text-red-600">{errorCount} {errorCount === 1 ? "field needs" : "fields need"} attention</span>
         ) : dirty ? (
-          "Ada perubahan yang belum disimpan"
+          "You have unsaved changes"
         ) : (
-          "Semua perubahan tersimpan"
+          "All changes saved"
         )}
       </span>
       <div className="flex gap-2">
@@ -129,7 +129,7 @@ export function SaveBar({
           onClick={onReset}
           className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 disabled:opacity-40"
         >
-          Batalkan
+          Cancel
         </button>
         <button
           type="button"
@@ -137,7 +137,7 @@ export function SaveBar({
           onClick={onSave}
           className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40"
         >
-          {pending ? "Menyimpan…" : saveLabel}
+          {pending ? "Saving…" : saveLabel}
         </button>
       </div>
     </div>

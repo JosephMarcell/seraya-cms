@@ -68,13 +68,13 @@ export function RichTextInput({
 
   const link = () =>
     apply((v, s, e) => {
-      const href = window.prompt("URL link (mis. /shop/totebag atau https://…)", "/");
+      const href = window.prompt("Link URL (e.g. /shop/totebag or https://…)", "/");
       if (!href) return null;
       if (!isSafeHref(href.trim())) {
-        window.alert("URL harus diawali /, #, https:// atau mailto:");
+        window.alert("URL must start with /, #, https://, or mailto:");
         return null;
       }
-      const text = v.slice(s, e) || "teks link";
+      const text = v.slice(s, e) || "link text";
       const md = `[${text}](${href.trim()})`;
       return { text: v.slice(0, s) + md + v.slice(e), start: s + 1, end: s + 1 + text.length };
     });
@@ -82,8 +82,8 @@ export function RichTextInput({
   const onKeyDown = (ev: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (!(ev.ctrlKey || ev.metaKey)) return;
     const k = ev.key.toLowerCase();
-    if (k === "b") apply((v, s, e) => wrap(v, s, e, "**", "teks tebal"));
-    else if (k === "i") apply((v, s, e) => wrap(v, s, e, "*", "teks miring"));
+    if (k === "b") apply((v, s, e) => wrap(v, s, e, "**", "bold text"));
+    else if (k === "i") apply((v, s, e) => wrap(v, s, e, "*", "italic text"));
     else if (k === "k") link();
     else return;
     ev.preventDefault();
@@ -104,7 +104,7 @@ export function RichTextInput({
   return (
     <Field
       label={label}
-      hint={hint ?? "**tebal**, *miring*, [link](/url), baris diawali “- ” jadi daftar. Baris kosong = paragraf baru."}
+      hint={hint ?? "**bold**, *italic*, [link](/url), lines starting with “- ” become a list. Blank line = new paragraph."}
       error={error}
       htmlFor={id}
       counter={max ? { value: value.length, max } : undefined}
@@ -112,22 +112,22 @@ export function RichTextInput({
       <div className="overflow-hidden rounded-md border border-neutral-300 focus-within:border-neutral-900 focus-within:ring-1 focus-within:ring-neutral-900">
         <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-1.5 py-1">
           <div className="flex items-center gap-0.5" role="toolbar" aria-label={`Format ${label}`}>
-            <button type="button" className={`${tool} font-bold`} disabled={tab !== "write"} title="Tebal (Ctrl+B)" aria-label="Tebal" onClick={() => apply((v, s, e) => wrap(v, s, e, "**", "teks tebal"))}>
+            <button type="button" className={`${tool} font-bold`} disabled={tab !== "write"} title="Bold (Ctrl+B)" aria-label="Bold" onClick={() => apply((v, s, e) => wrap(v, s, e, "**", "bold text"))}>
               B
             </button>
-            <button type="button" className={`${tool} italic`} disabled={tab !== "write"} title="Miring (Ctrl+I)" aria-label="Miring" onClick={() => apply((v, s, e) => wrap(v, s, e, "*", "teks miring"))}>
+            <button type="button" className={`${tool} italic`} disabled={tab !== "write"} title="Italic (Ctrl+I)" aria-label="Italic" onClick={() => apply((v, s, e) => wrap(v, s, e, "*", "italic text"))}>
               I
             </button>
             <button type="button" className={tool} disabled={tab !== "write"} title="Link (Ctrl+K)" aria-label="Link" onClick={link}>
               🔗
             </button>
-            <button type="button" className={tool} disabled={tab !== "write"} title="Daftar" aria-label="Daftar berpoin" onClick={() => apply(toggleList)}>
+            <button type="button" className={tool} disabled={tab !== "write"} title="List" aria-label="Bulleted list" onClick={() => apply(toggleList)}>
               • —
             </button>
           </div>
           <div className="inline-flex rounded-md bg-neutral-200/70 p-0.5">
-            {tabBtn("write", "Tulis")}
-            {tabBtn("preview", "Pratinjau")}
+            {tabBtn("write", "Write")}
+            {tabBtn("preview", "Preview")}
           </div>
         </div>
         {tab === "write" ? (
@@ -143,7 +143,7 @@ export function RichTextInput({
           />
         ) : (
           <div className="min-h-24 bg-white px-3 py-2 text-sm text-neutral-800">
-            {value.trim() ? <RichText text={value} linkClassName="underline underline-offset-2" /> : <span className="text-neutral-400">Kosong</span>}
+            {value.trim() ? <RichText text={value} linkClassName="underline underline-offset-2" /> : <span className="text-neutral-400">Empty</span>}
           </div>
         )}
       </div>

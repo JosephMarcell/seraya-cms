@@ -13,7 +13,7 @@ import { SETTINGS_TAG } from "./queries";
 import { isSettingsGroup, settingsGroups, siteSettingsSchema, type SiteSettings } from "./schema";
 
 const HISTORY_LIMIT = 20;
-const FORBIDDEN_PUBLISH: ActionResult = { ok: false, message: "Hanya admin yang bisa publish. Minta admin untuk mempublish draft." };
+const FORBIDDEN_PUBLISH: ActionResult = { ok: false, message: "Only admins can publish. Ask an admin to publish the draft." };
 
 async function denied(permission: "settings.edit" | "settings.publish") {
   const actor = await getActor(permission);
@@ -49,7 +49,7 @@ async function writeDraft(data: SiteSettings, userId: string, replace: boolean):
 
 /** Audit edits at most once per group per user every 10 minutes, so autosave doesn't flood the log. */
 async function auditEdit(userId: string, label: string) {
-  const summary = `Mengubah draft: ${label}`;
+  const summary = `Updated draft: ${label}`;
   const since = new Date(Date.now() - 10 * 60 * 1000);
   const [recent] = await db
     .select({ id: schema.auditLog.id })
@@ -66,7 +66,7 @@ async function auditEdit(userId: string, label: string) {
 export async function saveSettingsGroup(group: string, value: unknown): Promise<ActionResult> {
   const { actor, error } = await denied("settings.edit");
   if (!actor) return error;
-  if (!isSettingsGroup(group)) return { ok: false, message: "Grup pengaturan tidak dikenal." };
+  if (!isSettingsGroup(group)) return { ok: false, message: "Unknown settings group." };
 
   const def = settingsGroups[group];
   const parsed = def.schema.safeParse(value);
@@ -82,7 +82,7 @@ export async function saveSettingsGroup(group: string, value: unknown): Promise<
   await writeDraft(whole.data, actor.id, false);
   await auditEdit(actor.id, def.label);
   refresh();
-  return { ok: true, message: "Draft tersimpan." };
+  return { ok: true, message: "Draft saved." };
 }
 
 /** Copies the draft into a new published version, archives the previous one and expires the storefront cache. */
@@ -91,13 +91,13 @@ export async function publishSettings(): Promise<ActionResult> {
   if (!actor) return error;
 
   const { draft, published } = await loadRows();
-  if (!draft) return { ok: false, message: "Tidak ada draft untuk dipublish." };
+  if (!draft) return { ok: false, message: "No draft to publish." };
   const parsed = siteSettingsSchema.safeParse(draft.data);
   if (!parsed.success) return invalid(parsed.error);
 
   const live = published ? normalizeSettings(published.data) : null;
   const changes = describeChanges(live, parsed.data);
-  if (live && changes.length === 0) return { ok: false, message: "Tidak ada perubahan untuk dipublish." };
+  if (live && changes.length === 0) return { ok: false, message: "No changes to publish." };
 
   const now = new Date();
   // neon-http runs a batch as one transaction, so the site never sees zero or two published rows.
@@ -127,8 +127,8 @@ export async function publishSettings(): Promise<ActionResult> {
     .where(and(eq(schema.siteSettings.status, "archived"), notInArray(schema.siteSettings.id, keep)));
 
   updateTag(SETTINGS_TAG);
-  await logAudit(actor.id, "settings.publish", `Publish: ${changes.join("; ")}`);
-  return { ok: true, message: "Perubahan sudah live di website." };
+  await logAudit(actor.id, "settings.publish", `Published: ${changes.join("; ")}`);
+  return { ok: true, message: "Changes are now live on the website." };
 }
 
 /** Resets the draft to what is live. */
@@ -137,9 +137,9 @@ export async function discardDraft(): Promise<ActionResult> {
   if (!actor) return error;
   const { published } = await loadRows();
   await writeDraft(normalizeSettings(published?.data ?? DEFAULT_SETTINGS), actor.id, true);
-  await logAudit(actor.id, "settings.discard", "Membuang draft, kembali ke versi live");
+  await logAudit(actor.id, "settings.discard", "Discarded draft, reverted to live version");
   refresh();
-  return { ok: true, message: "Draft dibuang. Form kembali ke versi live." };
+  return { ok: true, message: "Draft discarded. Forms reverted to the live version." };
 }
 
 /** Loads an old published version into the draft. It goes live only after publish. */
@@ -150,11 +150,11 @@ export async function restoreVersion(id: number): Promise<ActionResult> {
     .select()
     .from(schema.siteSettings)
     .where(and(eq(schema.siteSettings.id, id), inArray(schema.siteSettings.status, ["published", "archived"])));
-  if (!row) return { ok: false, message: "Versi tidak ditemukan." };
+  if (!row) return { ok: false, message: "Version not found." };
 
   await writeDraft(normalizeSettings(row.data), actor.id, true);
-  const when = row.publishedAt?.toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) ?? `#${row.id}`;
-  await logAudit(actor.id, "settings.restore", `Memulihkan versi ${when} ke draft`);
+  const when = row.publishedAt?.toLocaleString("en-US", { timeZone: "Asia/Jakarta" }) ?? `#${row.id}`;
+  await logAudit(actor.id, "settings.restore", `Restored version ${when} to draft`);
   refresh();
-  return { ok: true, message: "Versi lama dimuat ke draft. Cek preview, lalu Publish untuk mengembalikannya ke website." };
+  return { ok: true, message: "Previous version loaded into draft. Check preview, then Publish to make it live." };
 }

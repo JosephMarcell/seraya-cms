@@ -27,26 +27,26 @@ export function PublishActions({ unpublished, changes, canPublish }: { unpublish
         rel="noopener"
         className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-800 hover:bg-neutral-50"
       >
-        Buka preview ↗
+        Open preview ↗
       </a>
       <button
         type="button"
         disabled={!unpublished || pending}
-        onClick={() => run(discardDraft, "Buang semua perubahan draft dan kembali ke versi live?")}
+        onClick={() => run(discardDraft, "Discard all draft changes and revert to the live version?")}
         className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 disabled:opacity-40"
       >
-        Buang draft
+        Discard draft
       </button>
       <button
         type="button"
         disabled={!unpublished || pending || !canPublish}
-        title={canPublish ? undefined : "Hanya admin yang bisa publish"}
+        title={canPublish ? undefined : "Only admins can publish"}
         onClick={() =>
-          run(publishSettings, `Publish perubahan ini? Langsung tampil untuk semua pengunjung.\n\n• ${changes.join("\n• ")}`)
+          run(publishSettings, `Publish these changes? They will go live for all visitors immediately.\n\n• ${changes.join("\n• ")}`)
         }
         className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-40"
       >
-        {pending ? "Memproses…" : canPublish ? "Publish" : "Publish (admin)"}
+        {pending ? "Publishing…" : canPublish ? "Publish" : "Publish (admin)"}
       </button>
     </div>
   );

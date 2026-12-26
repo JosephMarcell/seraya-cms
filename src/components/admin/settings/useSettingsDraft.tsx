@@ -56,7 +56,7 @@ export function useSettingsDraft<T>(group: SettingsGroup, initial: T) {
       } catch {
         if (id === seq.current) {
           setStatus("error");
-          setMessage("Gagal menyimpan. Periksa koneksi; perubahan masih ada di form.");
+          setMessage("Failed to save. Check your connection; your changes are still in the form.");
         }
       }
     },
@@ -101,22 +101,22 @@ export function useSettingsDraft<T>(group: SettingsGroup, initial: T) {
   return { value, update, setValue, errors, err, errs, status, message, savedAt, dirty, retry: () => save(latest.current) };
 }
 
-const time = new Intl.DateTimeFormat("id-ID", { timeStyle: "short" });
+const time = new Intl.DateTimeFormat("en-US", { timeStyle: "short" });
 
 export function AutosaveBar({ e }: { e: Pick<ReturnType<typeof useSettingsDraft>, "status" | "message" | "savedAt" | "errors" | "dirty" | "retry"> }) {
   const count = Object.keys(e.errors).length;
   let text: React.ReactNode;
   let tone = "text-neutral-500";
-  if (e.status === "saving") text = "Menyimpan ke draft…";
+  if (e.status === "saving") text = "Saving to draft…";
   else if (e.status === "invalid") {
-    text = `${count} isian perlu diperbaiki. Perubahan belum tersimpan.`;
+    text = `${count} ${count === 1 ? "field needs" : "fields need"} attention. Changes not saved yet.`;
     tone = "text-red-600";
   } else if (e.status === "error") {
-    text = e.message ?? "Gagal menyimpan.";
+    text = e.message ?? "Failed to save.";
     tone = "text-red-600";
-  } else if (e.dirty) text = "Ada perubahan…";
-  else if (e.savedAt) text = `Tersimpan otomatis ke draft · ${time.format(e.savedAt)}`;
-  else text = "Perubahan tersimpan otomatis ke draft. Publish agar tampil di website.";
+  } else if (e.dirty) text = "Unsaved changes…";
+  else if (e.savedAt) text = `Auto-saved to draft · ${time.format(e.savedAt)}`;
+  else text = "Changes auto-save to draft. Publish to make them live on the website.";
 
   return (
     <div className="sticky bottom-4 z-10 mt-6 flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
@@ -130,7 +130,7 @@ export function AutosaveBar({ e }: { e: Pick<ReturnType<typeof useSettingsDraft>
       </span>
       {e.status === "error" && (
         <button type="button" onClick={e.retry} className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50">
-          Coba lagi
+          Retry
         </button>
       )}
     </div>

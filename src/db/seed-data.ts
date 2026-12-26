@@ -107,7 +107,7 @@ const SEEDS: Seed[] = [
     slug: "bunga-tote",
     name: "Bunga Tote",
     category: "tote",
-    price: 1_250_000,
+    price: 78,
     colorway: "Terracotta",
     origin: "Sungai Utik",
     weaver: "Ibu Rinda",
@@ -122,24 +122,24 @@ const SEEDS: Seed[] = [
     materials:
       "34 × 28 × 14 cm · Weight 420g · Wild-harvested Borneo rattan, natural root dyes, organic cotton lining.",
   },
-  { slug: "rimba-tote", name: "Rimba Tote", category: "tote", price: 1_320_000, colorway: "Forest", origin: "Sungai Utik", colors: ["Forest"], photoBase: "prod_tote_forest" },
-  { slug: "kayan-tote", name: "Kayan Tote", category: "tote", price: 1_290_000, colorway: "Charcoal", origin: "Mahakam", colors: ["Charcoal"], photoBase: "prod_tote_charcoal" },
-  { slug: "sintang-tote", name: "Sintang Tote", category: "tote", price: 1_180_000, colorway: "Natural Sand", origin: "Sintang", colors: ["Natural Sand"], photoBase: "prod_tote_natural" },
-  { slug: "meratus-tote", name: "Meratus Tote", category: "tote", price: 1_350_000, colorway: "Turmeric", origin: "Meratus", colors: ["Turmeric"], photoBase: "prod_tote_turmeric" },
+  { slug: "rimba-tote", name: "Rimba Tote", category: "tote", price: 83, colorway: "Forest", origin: "Sungai Utik", colors: ["Forest"], photoBase: "prod_tote_forest" },
+  { slug: "kayan-tote", name: "Kayan Tote", category: "tote", price: 81, colorway: "Charcoal", origin: "Mahakam", colors: ["Charcoal"], photoBase: "prod_tote_charcoal" },
+  { slug: "sintang-tote", name: "Sintang Tote", category: "tote", price: 74, colorway: "Natural Sand", origin: "Sintang", colors: ["Natural Sand"], photoBase: "prod_tote_natural" },
+  { slug: "meratus-tote", name: "Meratus Tote", category: "tote", price: 84, colorway: "Turmeric", origin: "Meratus", colors: ["Turmeric"], photoBase: "prod_tote_turmeric" },
   // Sling
-  { slug: "kelirai-sling", name: "Kelirai Sling", category: "sling", price: 890_000, colorway: "Charcoal & Turmeric", origin: "Sungai Utik", colors: ["Charcoal", "Terracotta"], photoBase: "prod_kelirai_sling" },
-  { slug: "belayan-sling", name: "Belayan Sling", category: "sling", price: 840_000, colorway: "Terracotta", origin: "Kutai Barat", colors: ["Terracotta"], photoBase: "prod_sling_terracotta" },
-  { slug: "mahakam-sling", name: "Mahakam Sling", category: "sling", price: 920_000, colorway: "Forest", origin: "Mahakam Ulu", colors: ["Forest"], photoBase: "prod_sling_forest" },
+  { slug: "kelirai-sling", name: "Kelirai Sling", category: "sling", price: 56, colorway: "Charcoal & Turmeric", origin: "Sungai Utik", colors: ["Charcoal", "Terracotta"], photoBase: "prod_kelirai_sling" },
+  { slug: "belayan-sling", name: "Belayan Sling", category: "sling", price: 53, colorway: "Terracotta", origin: "Kutai Barat", colors: ["Terracotta"], photoBase: "prod_sling_terracotta" },
+  { slug: "mahakam-sling", name: "Mahakam Sling", category: "sling", price: 58, colorway: "Forest", origin: "Mahakam Ulu", colors: ["Forest"], photoBase: "prod_sling_forest" },
   // Backpack
-  { slug: "utik-backpack", name: "Utik Backpack", category: "backpack", price: 1_650_000, colorway: "Forest", origin: "Sungai Utik", colors: ["Forest", "Charcoal"], photoBase: "prod_utik_backpack" },
-  { slug: "kayan-heritage-pack", name: "Kayan Heritage Pack", category: "backpack", price: 1_680_000, colorway: "Terracotta", origin: "Kapuas Hulu", colors: ["Terracotta"], photoBase: "prod_backpack_terracotta" },
-  { slug: "baleh-backpack", name: "Baleh Backpack", category: "backpack", price: 1_720_000, colorway: "Charcoal", origin: "Baleh", colors: ["Charcoal"], photoBase: "prod_backpack_charcoal" },
+  { slug: "utik-backpack", name: "Utik Backpack", category: "backpack", price: 103, colorway: "Forest", origin: "Sungai Utik", colors: ["Forest", "Charcoal"], photoBase: "prod_utik_backpack" },
+  { slug: "kayan-heritage-pack", name: "Kayan Heritage Pack", category: "backpack", price: 105, colorway: "Terracotta", origin: "Kapuas Hulu", colors: ["Terracotta"], photoBase: "prod_backpack_terracotta" },
+  { slug: "baleh-backpack", name: "Baleh Backpack", category: "backpack", price: 108, colorway: "Charcoal", origin: "Baleh", colors: ["Charcoal"], photoBase: "prod_backpack_charcoal" },
   // Clutch
-  { slug: "kapuas-clutch", name: "Kapuas Clutch", category: "clutch", price: 680_000, colorway: "Natural & Terracotta", origin: "Kapuas", colors: ["Natural Sand", "Terracotta", "Forest", "Charcoal"], photoBase: "prod_kapuas_clutch" },
-  { slug: "rimba-clutch", name: "Rimba Clutch", category: "clutch", price: 710_000, colorway: "Forest", origin: "Danau Sentarum", colors: ["Forest"], photoBase: "prod_clutch_forest" },
-  { slug: "melawi-clutch", name: "Melawi Clutch", category: "clutch", price: 740_000, colorway: "Charcoal & Turmeric", origin: "Melawi", colors: ["Charcoal"], photoBase: "prod_clutch_charcoal" },
-  { slug: "punan-clutch", name: "Punan Clutch", category: "clutch", price: 690_000, colorway: "Terracotta", origin: "Tubu", colors: ["Terracotta"], photoBase: "prod_clutch_terracotta" },
-  { slug: "barito-clutch", name: "Barito Clutch", category: "clutch", price: 650_000, colorway: "Natural Sand", origin: "Barito", colors: ["Natural Sand"], photoBase: "prod_clutch_natural" },
+  { slug: "kapuas-clutch", name: "Kapuas Clutch", category: "clutch", price: 43, colorway: "Natural & Terracotta", origin: "Kapuas", colors: ["Natural Sand", "Terracotta", "Forest", "Charcoal"], photoBase: "prod_kapuas_clutch" },
+  { slug: "rimba-clutch", name: "Rimba Clutch", category: "clutch", price: 44, colorway: "Forest", origin: "Danau Sentarum", colors: ["Forest"], photoBase: "prod_clutch_forest" },
+  { slug: "melawi-clutch", name: "Melawi Clutch", category: "clutch", price: 46, colorway: "Charcoal & Turmeric", origin: "Melawi", colors: ["Charcoal"], photoBase: "prod_clutch_charcoal" },
+  { slug: "punan-clutch", name: "Punan Clutch", category: "clutch", price: 43, colorway: "Terracotta", origin: "Tubu", colors: ["Terracotta"], photoBase: "prod_clutch_terracotta" },
+  { slug: "barito-clutch", name: "Barito Clutch", category: "clutch", price: 41, colorway: "Natural Sand", origin: "Barito", colors: ["Natural Sand"], photoBase: "prod_clutch_natural" },
 ];
 
 export const PRODUCTS: SeedProduct[] = SEEDS.map(({ photoBase, ...seed }) => {

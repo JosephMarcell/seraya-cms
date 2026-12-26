@@ -9,7 +9,7 @@ import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { getActor } from "@/lib/auth/session";
 import { changeOwnPasswordSchema, createUserSchema, passwordSchema, updateUserSchema } from "./schema";
 
-const FORBIDDEN: ActionResult = { ok: false, message: "Hanya admin yang bisa mengelola user." };
+const FORBIDDEN: ActionResult = { ok: false, message: "Only admins can manage users." };
 
 export async function createUser(input: unknown): Promise<ActionResult> {
   const actor = await getActor("users.manage");
@@ -19,12 +19,12 @@ export async function createUser(input: unknown): Promise<ActionResult> {
   const { email, name, role, password } = parsed.data;
 
   const [exists] = await db.select({ id: schema.adminUsers.id }).from(schema.adminUsers).where(eq(schema.adminUsers.email, email));
-  if (exists) return { ok: false, message: "Email sudah terdaftar.", fieldErrors: { email: "Sudah terdaftar" } };
+  if (exists) return { ok: false, message: "Email is already registered.", fieldErrors: { email: "Already registered" } };
 
   await db.insert(schema.adminUsers).values({ email, name, role, passwordHash: await hashPassword(password) });
-  await logAudit(actor.id, "user.create", `Menambah user ${email} (${role})`);
+  await logAudit(actor.id, "user.create", `Created user ${email} (${role})`);
   refresh();
-  return { ok: true, message: `User ${name} dibuat. Bagikan password-nya secara aman.` };
+  return { ok: true, message: `User ${name} created. Share the password securely.` };
 }
 
 export async function updateUser(id: string, input: unknown): Promise<ActionResult> {
@@ -35,8 +35,8 @@ export async function updateUser(id: string, input: unknown): Promise<ActionResu
   const next = parsed.data;
 
   const [target] = await db.select().from(schema.adminUsers).where(eq(schema.adminUsers.id, id));
-  if (!target) return { ok: false, message: "User tidak ditemukan." };
-  if (id === actor.id && !next.active) return { ok: false, message: "Kamu tidak bisa menonaktifkan akunmu sendiri." };
+  if (!target) return { ok: false, message: "User not found." };
+  if (id === actor.id && !next.active) return { ok: false, message: "You cannot deactivate your own account." };
 
   // Never leave the site without an active admin.
   const losesAdmin = target.role === "admin" && target.active && (next.role !== "admin" || !next.active);
@@ -45,18 +45,18 @@ export async function updateUser(id: string, input: unknown): Promise<ActionResu
       .select({ n: count() })
       .from(schema.adminUsers)
       .where(and(eq(schema.adminUsers.role, "admin"), eq(schema.adminUsers.active, true), ne(schema.adminUsers.id, id)));
-    if (n === 0) return { ok: false, message: "Harus ada minimal satu admin aktif." };
+    if (n === 0) return { ok: false, message: "At least one active admin is required." };
   }
 
   await db.update(schema.adminUsers).set(next).where(eq(schema.adminUsers.id, id));
   const changes = [
-    target.name !== next.name && `nama → ${next.name}`,
+    target.name !== next.name && `name → ${next.name}`,
     target.role !== next.role && `role → ${next.role}`,
-    target.active !== next.active && (next.active ? "diaktifkan" : "dinonaktifkan"),
+    target.active !== next.active && (next.active ? "activated" : "deactivated"),
   ].filter(Boolean);
   if (changes.length) await logAudit(actor.id, "user.update", `${target.email}: ${changes.join(", ")}`);
   refresh();
-  return { ok: true, message: "User diperbarui." };
+  return { ok: true, message: "User updated." };
 }
 
 export async function resetUserPassword(id: string, input: unknown): Promise<ActionResult> {
@@ -69,9 +69,9 @@ export async function resetUserPassword(id: string, input: unknown): Promise<Act
     .set({ passwordHash: await hashPassword(parsed.data.password) })
     .where(eq(schema.adminUsers.id, id))
     .returning({ email: schema.adminUsers.email });
-  if (!target) return { ok: false, message: "User tidak ditemukan." };
-  await logAudit(actor.id, "user.password", `Reset password ${target.email}`);
-  return { ok: true, message: "Password diganti. Bagikan secara aman." };
+  if (!target) return { ok: false, message: "User not found." };
+  await logAudit(actor.id, "user.password", `Reset password for ${target.email}`);
+  return { ok: true, message: "Password updated. Share it securely." };
 }
 
 export async function changeOwnPassword(input: unknown): Promise<ActionResult> {
@@ -82,12 +82,12 @@ export async function changeOwnPassword(input: unknown): Promise<ActionResult> {
 
   const [row] = await db.select({ hash: schema.adminUsers.passwordHash }).from(schema.adminUsers).where(eq(schema.adminUsers.id, actor.id));
   if (!row || !(await verifyPassword(parsed.data.current, row.hash))) {
-    return { ok: false, message: "Password lama salah.", fieldErrors: { current: "Password lama salah" } };
+    return { ok: false, message: "Current password is incorrect.", fieldErrors: { current: "Current password is incorrect" } };
   }
   await db
     .update(schema.adminUsers)
     .set({ passwordHash: await hashPassword(parsed.data.password) })
     .where(eq(schema.adminUsers.id, actor.id));
-  await logAudit(actor.id, "user.password", "Mengganti password sendiri");
-  return { ok: true, message: "Password berhasil diganti." };
+  await logAudit(actor.id, "user.password", "Changed own password");
+  return { ok: true, message: "Password changed successfully." };
 }

@@ -1,11 +1,11 @@
-const idr = new Intl.NumberFormat("id-ID", {
+const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "IDR",
+  currency: "USD",
   minimumFractionDigits: 0,
   maximumFractionDigits: 0,
 });
 
-/** 1250000 → "Rp 1.250.000" */
+/** 78 → "$78" */
 export function formatPrice(value: number): string {
-  return idr.format(value).replace(/\u00a0/g, " ");
+  return usd.format(value);
 }

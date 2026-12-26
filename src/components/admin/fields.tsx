@@ -270,12 +270,12 @@ export function LinkInput({
   return (
     <fieldset className="grid gap-3 sm:grid-cols-2">
       <legend className="sr-only">{label}</legend>
-      <TextInput label={`${label} · teks`} value={value.label} max={40} error={errors?.label} onChange={(v) => onChange({ ...value, label: v })} />
+      <TextInput label={`${label} · label`} value={value.label} max={40} error={errors?.label} onChange={(v) => onChange({ ...value, label: v })} />
       <TextInput
         label={`${label} · URL`}
         value={value.href}
-        placeholder="/shop/tote atau #section"
-        hint={hrefOptional ? "Kosongkan jika belum ada halamannya" : undefined}
+        placeholder="/shop/tote or #section"
+        hint={hrefOptional ? "Leave empty if the page does not exist yet" : undefined}
         error={errors?.href}
         onChange={(v) => onChange({ ...value, href: v })}
       />

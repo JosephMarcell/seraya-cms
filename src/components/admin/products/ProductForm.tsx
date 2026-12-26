@@ -40,14 +40,14 @@ export function ProductForm({
     <div className="flex flex-col gap-6">
       {lockedLive && (
         <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Produk ini sedang aktif di website. Perubahan langsung tampil ke pengunjung, jadi hanya admin yang bisa menyimpannya.
+          This product is currently active on the website. Changes go live immediately, so only admins can save them.
         </p>
       )}
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-6">
-          <Section title="Informasi">
+          <Section title="Details">
             <TextInput
-              label="Nama produk"
+              label="Product name"
               value={v.name}
               max={80}
               error={err("name")}
@@ -59,44 +59,44 @@ export function ProductForm({
                 })
               }
             />
-            <TextInput label="Slug URL" value={v.slug} max={80} error={err("slug")} hint={`/products/${v.slug || "…"}`} onChange={(slug) => update((d) => void (d.slug = slug))} />
-            <TextInput label="Ringkasan" value={v.summary} max={300} multiline error={err("summary")} hint="Tampil di bawah harga (desktop)" onChange={(x) => update((d) => void (d.summary = x))} />
-            <RichTextInput label="Deskripsi" value={v.description} max={1000} error={err("description")} onChange={(x) => update((d) => void (d.description = x))} />
-            <RichTextInput label="Tenun & penenun" value={v.weave} max={1000} error={err("weave")} onChange={(x) => update((d) => void (d.weave = x))} />
-            <RichTextInput label="Material & dimensi" value={v.materials} max={500} rows={3} error={err("materials")} onChange={(x) => update((d) => void (d.materials = x))} />
+            <TextInput label="URL slug" value={v.slug} max={80} error={err("slug")} hint={`/products/${v.slug || "…"}`} onChange={(slug) => update((d) => void (d.slug = slug))} />
+            <TextInput label="Summary" value={v.summary} max={300} multiline error={err("summary")} hint="Shown below the price (desktop)" onChange={(x) => update((d) => void (d.summary = x))} />
+            <RichTextInput label="Description" value={v.description} max={1000} error={err("description")} onChange={(x) => update((d) => void (d.description = x))} />
+            <RichTextInput label="Weave & weaver" value={v.weave} max={1000} error={err("weave")} onChange={(x) => update((d) => void (d.weave = x))} />
+            <RichTextInput label="Materials & dimensions" value={v.materials} max={500} rows={3} error={err("materials")} onChange={(x) => update((d) => void (d.materials = x))} />
           </Section>
 
-          <Section title="Gambar" description="Gambar pertama = foto utama, gambar kedua = foto saat hover. Rasio 4:5.">
+          <Section title="Images" description="First image = main photo, second image = hover photo. 4:5 aspect ratio.">
             <ListEditor
               items={v.images}
               min={1}
               max={12}
-              addLabel="Tambah gambar"
-              itemLabel={(img, i) => (i === 0 ? "Foto utama" : i === 1 ? "Foto hover" : img.alt || "Gambar")}
+              addLabel="Add image"
+              itemLabel={(img, i) => (i === 0 ? "Main photo" : i === 1 ? "Hover photo" : img.alt || "Image")}
               create={() => ({ src: "", alt: v.name })}
               onChange={(images) => update((d) => void (d.images = images))}
-              render={(img, set, i) => <ImageInput label="Gambar" value={img} errors={errs(`images.${i}`)} onChange={set} />}
+              render={(img, set, i) => <ImageInput label="Image" value={img} errors={errs(`images.${i}`)} onChange={set} />}
             />
             {err("images") && <p className="text-xs text-red-600">{err("images")}</p>}
           </Section>
 
-          <Section title="Asal">
+          <Section title="Origin">
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextInput label="Asal tenun" value={v.origin} max={60} error={err("origin")} hint="Mis. Sungai Utik" onChange={(x) => update((d) => void (d.origin = x))} />
+              <TextInput label="Weave origin" value={v.origin} max={60} error={err("origin")} hint="E.g. Sungai Utik" onChange={(x) => update((d) => void (d.origin = x))} />
               <TextInput
-                label="Nama penenun"
+                label="Weaver name"
                 value={v.weaver ?? ""}
                 max={60}
                 error={err("weaver")}
-                hint="Opsional"
+                hint="Optional"
                 onChange={(x) => update((d) => void (d.weaver = x.trim() ? x : null))}
               />
-              <TextInput label="Colorway" value={v.colorway} max={60} error={err("colorway")} hint="Mis. Charcoal & Turmeric" onChange={(x) => update((d) => void (d.colorway = x))} />
+              <TextInput label="Colorway" value={v.colorway} max={60} error={err("colorway")} hint="E.g. Charcoal & Turmeric" onChange={(x) => update((d) => void (d.colorway = x))} />
               <TextInput
-                label="Pilihan warna"
+                label="Color options"
                 value={v.colors.join(", ")}
                 error={err("colors")}
-                hint="Pisahkan dengan koma"
+                hint="Separate with commas"
                 onChange={(x) => update((d) => void (d.colors = x.split(",").map((c) => c.trim())))}
               />
             </div>
@@ -109,44 +109,44 @@ export function ProductForm({
               label="Status"
               value={v.status}
               options={[
-                ...(canGoLive || initial.status === "active" ? [{ value: "active" as const, label: "Aktif (tampil di website)" }] : []),
-                { value: "draft" as const, label: "Draft (tersembunyi)" },
-                { value: "archived" as const, label: "Arsip" },
+                ...(canGoLive || initial.status === "active" ? [{ value: "active" as const, label: "Active (live on website)" }] : []),
+                { value: "draft" as const, label: "Draft (hidden)" },
+                { value: "archived" as const, label: "Archived" },
               ]}
               error={err("status")}
-              hint={canGoLive ? undefined : "Hanya admin yang bisa mengaktifkan produk"}
+              hint={canGoLive ? undefined : "Only admins can activate products"}
               onChange={(status) => update((d) => void (d.status = status))}
             />
-            <Toggle label="Tandai New arrival" checked={v.isNewArrival} onChange={(x) => update((d) => void (d.isNewArrival = x))} />
-            <NumberInput label="Urutan" min={0} value={v.sortOrder} hint="Angka kecil tampil lebih dulu" onChange={(x) => update((d) => void (d.sortOrder = x ?? 0))} />
+            <Toggle label="Flag as New arrival" checked={v.isNewArrival} onChange={(x) => update((d) => void (d.isNewArrival = x))} />
+            <NumberInput label="Order" min={0} value={v.sortOrder} hint="Lower numbers appear first" onChange={(x) => update((d) => void (d.sortOrder = x ?? 0))} />
           </Section>
-          <Section title="Harga & kategori">
+          <Section title="Price & category">
             <Select
-              label="Kategori"
+              label="Category"
               value={v.categoryId}
               error={err("categoryId")}
-              options={[{ value: "", label: "Pilih…" }, ...categories.map((c) => ({ value: c.id, label: c.label }))]}
+              options={[{ value: "", label: "Select…" }, ...categories.map((c) => ({ value: c.id, label: c.label }))]}
               onChange={(categoryId) => update((d) => void (d.categoryId = categoryId))}
             />
-            <NumberInput label="Harga (Rp)" min={0} value={v.price} error={err("price")} onChange={(x) => update((d) => void (d.price = x ?? 0))} />
+            <NumberInput label="Price (USD)" min={0} value={v.price} error={err("price")} onChange={(x) => update((d) => void (d.price = x ?? 0))} />
             <NumberInput
-              label="Harga coret (Rp)"
+              label="Compare-at price (USD)"
               min={0}
               nullable
               value={v.compareAtPrice}
               error={err("compareAtPrice")}
-              hint="Opsional, untuk diskon"
+              hint="Optional, for discounts"
               onChange={(x) => update((d) => void (d.compareAtPrice = x))}
             />
           </Section>
           {id && canGoLive && (
-            <Section title="Zona berbahaya">
-              <p className="text-sm text-neutral-500">Lebih aman pilih status Arsip. Hapus permanen tidak bisa dibatalkan.</p>
+            <Section title="Danger zone">
+              <p className="text-sm text-neutral-500">Archiving is safer. Permanent deletion cannot be undone.</p>
               <button
                 type="button"
                 disabled={deleting}
                 onClick={() => {
-                  if (!confirm(`Hapus permanen “${initial.name}”?`)) return;
+                  if (!confirm(`Permanently delete “${initial.name}”?`)) return;
                   startDelete(async () => {
                     const result = await deleteProduct(id);
                     if (result && !result.ok) notify("error", result.message);
@@ -154,7 +154,7 @@ export function ProductForm({
                 }}
                 className="w-fit rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
               >
-                Hapus produk
+                Delete product
               </button>
             </Section>
           )}
@@ -166,7 +166,7 @@ export function ProductForm({
         onSave={e.submit}
         onReset={() => e.reset()}
         errorCount={Object.keys(e.errors).length}
-        saveLabel={id ? "Simpan produk" : "Buat produk"}
+        saveLabel={id ? "Save product" : "Create product"}
       />
     </div>
   );

@@ -23,7 +23,7 @@ export function LoginForm({ next }: { next: string }) {
         {state?.error && <p className="text-xs text-red-600">{state.error}</p>}
       </div>
       <button type="submit" disabled={pending} className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-50">
-        {pending ? "Memeriksa…" : "Masuk"}
+        {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>
   );
