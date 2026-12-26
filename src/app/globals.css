@@ -2,15 +2,7 @@
 
 /* Seraya design tokens — source: Stitch "Seraya E-Commerce Storefront" DESIGN.md */
 @theme {
-  --color-cream: #faf7f2;
-  --color-sand: #efebe5;
-  --color-line: #e2ddd5;
-  --color-ink: #1c1a17;
-  --color-stone: #6e675f;
-  --color-terracotta: #b5462b;
-  --color-terracotta-dark: #963822;
-  --color-turmeric: #e3a72f;
-  --color-forest: #2f5d46;
+  /* Fixed palette (not editable). */
   --color-charcoal: #2a2723;
   --color-danger: #b42318;
 
@@ -56,9 +48,37 @@
   --text-overline--letter-spacing: 0.12em;
 }
 
+/*
+ * Semantic, editable tokens. Components only use these names (bg-primary,
+ * text-muted…). Values come from Master Setting › Theme: <ThemeStyle> writes
+ * them to :root at runtime; the brand defaults below apply until it does.
+ */
 @theme inline {
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-secondary: var(--brand-secondary);
+  --color-accent: var(--brand-accent);
+  --color-canvas: var(--brand-canvas);
+  --color-surface: var(--brand-surface);
+  --color-line: var(--brand-line);
+  --color-ink: var(--brand-ink);
+  --color-muted: var(--brand-muted);
+
+  --font-display: var(--brand-font-display), Georgia, serif;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+:root {
+  --brand-primary: #b5462b;
+  --brand-primary-hover: #963822;
+  --brand-secondary: #2f5d46;
+  --brand-accent: #e3a72f;
+  --brand-canvas: #faf7f2;
+  --brand-surface: #efebe5;
+  --brand-line: #e2ddd5;
+  --brand-ink: #1c1a17;
+  --brand-muted: #6e675f;
+  --brand-font-display: var(--font-fraunces);
 }
 
 html {
@@ -67,12 +87,12 @@ html {
 }
 
 body {
-  background: var(--color-cream);
+  background: var(--color-canvas);
   color: var(--color-ink);
 }
 
 ::selection {
-  background: var(--color-turmeric);
+  background: var(--color-accent);
   color: var(--color-ink);
 }
 
@@ -100,4 +120,36 @@ details > summary::-webkit-details-marker {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Admin live preview (iframe in Draft Mode, see PreviewBridge). */
+html[data-embedded] .draft-banner {
+  display: none;
+}
+
+/* Transparent header over a full-bleed hero (Master Setting › Header). The hero
+   slides up under the header; the header turns solid once the page scrolls. */
+body:has(header[data-overlay]) [data-hero-overlay] {
+  margin-top: -3.5rem;
+}
+@media (width >= 64rem) {
+  body:has(header[data-overlay]) [data-hero-overlay] {
+    margin-top: -72px;
+  }
+}
+body:has([data-hero-overlay]) header[data-overlay]:not([data-scrolled]) {
+  --brand-ink: #ffffff;
+  --brand-surface: rgb(255 255 255 / 0.16);
+  --brand-line: transparent;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgb(28 26 23 / 0.35), transparent);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  border-color: transparent;
+}
+body:has([data-hero-overlay]) header[data-overlay]:not([data-scrolled]) .header-logo-solid {
+  display: none;
+}
+body:has([data-hero-overlay]) header[data-overlay]:not([data-scrolled]) .header-logo-overlay {
+  display: block;
 }

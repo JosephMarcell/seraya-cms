@@ -12,11 +12,13 @@ export function ProductRail({
   title,
   action,
   count,
+  align = "left",
   children,
 }: {
   title: string;
   action?: React.ReactNode;
   count: number;
+  align?: "left" | "center";
   children: React.ReactNode;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -47,11 +49,11 @@ export function ProductRail({
   };
 
   const arrowClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition-colors duration-150 hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turmeric";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition-colors duration-150 hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
   return (
     <div>
-      <div className="mb-6 flex items-baseline justify-between gap-4 px-4 lg:px-0">
+      <div className={`mb-6 flex gap-4 px-4 lg:px-0 ${align === "center" ? "flex-col items-center text-center" : "items-baseline justify-between"}`}>
         <h2 className="font-display text-h2-mobile text-ink lg:text-h2">{title}</h2>
         <div className="flex items-center gap-4">
           {action}
