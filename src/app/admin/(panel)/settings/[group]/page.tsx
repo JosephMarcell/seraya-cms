@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { PreviewPane } from "@/components/admin/preview/PreviewPane";
+import { PreviewGrid } from "@/components/admin/preview/PreviewPane";
 import { PreviewProvider } from "@/components/admin/preview/PreviewContext";
 import { BrandForm, FooterForm, HeaderForm, PoliciesForm, ProductPageForm, ShopPageForm } from "@/components/admin/settings/GeneralForms";
 import { HomeForm, type PickerProduct } from "@/components/admin/settings/HomeForm";
@@ -96,10 +96,7 @@ export default async function SettingsPage({ params }: PageProps<"/admin/setting
     <PreviewProvider path={previewPath(group, s, firstActive?.slug, categories[0]?.slug)}>
       <div className="mx-auto max-w-[1600px]">
         <h1 className="mb-6 text-xl font-semibold">{settingsGroups[group].label}</h1>
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(420px,0.9fr)]">
-          <div className="min-w-0">{form}</div>
-          <PreviewPane />
-        </div>
+        <PreviewGrid>{form}</PreviewGrid>
       </div>
     </PreviewProvider>
   );

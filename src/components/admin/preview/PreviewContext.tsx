@@ -10,6 +10,8 @@ export interface IsolatedSection {
 
 interface PreviewApi {
   path: string;
+  /** Monotonic key identifying the current iframe instance (changes on path, sheet, or minimize remounts). */
+  frameKey: string;
   iframeRef: React.RefObject<HTMLIFrameElement | null>;
   /** Re-render the iframe with the latest saved draft. */
   refresh: () => void;
@@ -23,6 +25,9 @@ interface PreviewApi {
   /** Mobile/tablet: full-screen preview sheet. */
   sheetOpen: boolean;
   setSheetOpen: (open: boolean) => void;
+  /** Desktop (xl+): hide the sticky preview pane so the settings form expands to full width. */
+  minimized: boolean;
+  setMinimized: (minimized: boolean) => void;
 }
 
 const PreviewContext = createContext<PreviewApi | null>(null);
@@ -31,8 +36,15 @@ export function PreviewProvider({ path, children }: { path: string; children: Re
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const isolatedId = useRef<string | null>(null);
   const [isolated, setIsolated] = useState<IsolatedSection | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const frameKey = `${path}:${sheetOpen}`;
+  const [view, setView] = useState({ sheetOpen: false, minimized: false, gen: 0 });
+  const { sheetOpen, minimized } = view;
+  const setSheetOpen = useCallback((next: boolean) => {
+    setView((prev) => (prev.sheetOpen === next ? prev : { ...prev, sheetOpen: next, gen: prev.gen + 1 }));
+  }, []);
+  const setMinimized = useCallback((next: boolean) => {
+    setView((prev) => (prev.minimized === next ? prev : { ...prev, minimized: next, gen: prev.gen + 1 }));
+  }, []);
+  const frameKey = `${path}:${view.gen}`;
   const frameKeyRef = useRef(frameKey);
   useEffect(() => {
     frameKeyRef.current = frameKey;
@@ -93,6 +105,7 @@ export function PreviewProvider({ path, children }: { path: string; children: Re
   const api = useMemo<PreviewApi>(
     () => ({
       path,
+      frameKey,
       iframeRef,
       refresh,
       isolate,
@@ -101,8 +114,10 @@ export function PreviewProvider({ path, children }: { path: string; children: Re
       contentHeight,
       sheetOpen,
       setSheetOpen,
+      minimized,
+      setMinimized,
     }),
-    [path, refresh, isolate, isolated, ready, contentHeight, sheetOpen],
+    [path, frameKey, refresh, isolate, isolated, ready, contentHeight, sheetOpen, setSheetOpen, minimized, setMinimized],
   );
 
   return <PreviewContext.Provider value={api}>{children}</PreviewContext.Provider>;

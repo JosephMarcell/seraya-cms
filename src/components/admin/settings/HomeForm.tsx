@@ -65,6 +65,7 @@ export function HomeForm({
   const sections = value.sections;
   const preview = usePreview();
   const isolate = preview?.isolate;
+  const minimized = preview?.minimized ?? false;
   const [selectedId, setSelectedId] = useState(sections[0]?.id);
   const index = Math.max(0, sections.findIndex((s) => s.id === selectedId));
   const selected = sections[index];
@@ -90,7 +91,7 @@ export function HomeForm({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-1 2xl:grid-cols-[260px_minmax(0,1fr)]">
+      <div className={`grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] ${minimized ? "" : "xl:grid-cols-1 2xl:grid-cols-[260px_minmax(0,1fr)]"}`}>
         <Section title="Section" description="Seret ⠿ untuk mengubah urutan. Pilih section untuk mengedit dan melihat previewnya.">
           <div className="-mx-2 flex flex-col gap-1">
             <SortableList keys={sections.map((s) => s.id)} onMove={move}>
