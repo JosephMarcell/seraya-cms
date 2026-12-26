@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import type { ProductImage } from "@/data/products";
+import { objectPosition } from "@/components/ui/SmartImage";
+import type { ProductImage } from "@/lib/products/types";
 
 /**
  * Mobile: edge-to-edge swipe gallery with dots.
@@ -28,10 +29,10 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
       <div
         ref={trackRef}
         onScroll={onScroll}
-        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto bg-sand lg:flex-col lg:gap-2 lg:overflow-visible lg:bg-transparent"
+        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto bg-surface lg:flex-col lg:gap-2 lg:overflow-visible lg:bg-transparent"
       >
         {images.map((image, i) => (
-          <div key={image.src} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-sand">
+          <div key={image.src} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-surface">
             <Image
               src={image.src}
               alt={image.alt}
@@ -40,6 +41,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
               fetchPriority={i === 0 ? "high" : undefined}
               sizes="(min-width: 1024px) 55vw, 100vw"
               className="object-cover"
+              style={{ objectPosition: objectPosition(image.focalPoint) }}
             />
           </div>
         ))}

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist } from "next/font/google";
-import { CartProvider } from "@/components/cart/CartProvider";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { Cormorant_Garamond, Fraunces, Geist } from "next/font/google";
+import { getSettings } from "@/lib/settings/queries";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,24 +14,31 @@ const fraunces = Fraunces({
   axes: ["opsz"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Seraya — Handwoven in Borneo",
-    template: "%s — Seraya",
-  },
-  description: "Modern bags woven by hand by Indigenous communities of the Borneo interior.",
-};
+// Alternative display font, selectable in Master Setting › Theme. Not preloaded.
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  preload: false,
+});
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = (await getSettings()).global;
+  return {
+    title: { default: seo.titleDefault, template: seo.titleTemplate },
+    description: seo.description,
+  };
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const settings = await getSettings();
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${geistSans.variable} ${fraunces.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-cream font-sans text-ink">
-        <CartProvider>
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
-          <SiteFooter />
-        </CartProvider>
-      </body>
+    <html
+      lang={settings.global.brand.language}
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${fraunces.variable} ${cormorant.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">{children}</body>
     </html>
   );
 }

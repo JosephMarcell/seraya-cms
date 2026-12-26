@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     localPatterns: [{ pathname: "/images/**", search: "" }],
+    // Images uploaded from the admin (Vercel Blob).
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
     qualities: [75],
   },
   turbopack: {
