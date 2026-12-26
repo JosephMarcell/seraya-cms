@@ -30,7 +30,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
             </Suspense>
             <form action={logout} className="mt-2">
               <button type="submit" className="text-sm text-neutral-500 hover:text-neutral-900">
-                Keluar
+                Sign out
               </button>
             </form>
           </div>

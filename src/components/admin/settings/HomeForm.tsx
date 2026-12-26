@@ -34,12 +34,12 @@ const VARIANTS: { [T in BlockType]: { value: BlockOf<T>["variant"]; label: strin
   ],
   featureDuo: [{ value: "default", label: "Default" }],
   weaver: [
-    { value: "image-left", label: "Gambar kiri" },
-    { value: "image-right", label: "Gambar kanan" },
+    { value: "image-left", label: "Image left" },
+    { value: "image-right", label: "Image right" },
   ],
   giftCard: [
-    { value: "image-right", label: "Gambar kanan" },
-    { value: "image-left", label: "Gambar kiri" },
+    { value: "image-right", label: "Image right" },
+    { value: "image-left", label: "Image left" },
   ],
 };
 
@@ -92,7 +92,7 @@ export function HomeForm({
   return (
     <div className="flex flex-col gap-6">
       <div className={`grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] ${minimized ? "" : "xl:grid-cols-1 2xl:grid-cols-[260px_minmax(0,1fr)]"}`}>
-        <Section title="Section" description="Seret ⠿ untuk mengubah urutan. Pilih section untuk mengedit dan melihat previewnya.">
+        <Section title="Sections" description="Drag ⠿ to reorder. Select a section to edit and preview it.">
           <div className="-mx-2 flex flex-col gap-1">
             <SortableList keys={sections.map((s) => s.id)} onMove={move}>
               {sections.map((s, i) => (
@@ -113,24 +113,24 @@ export function HomeForm({
                       >
                         <span className="w-4 text-xs text-neutral-400 tabular-nums">{i + 1}</span>
                         <span className={`truncate ${s.enabled ? "text-neutral-900" : "text-neutral-400 line-through"}`}>{BLOCK_LABELS[s.type]}</span>
-                        {hasErrors(i) && <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" aria-label="Ada error" />}
+                        {hasErrors(i) && <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" aria-label="Has error" />}
                       </button>
                       <button
                         type="button"
                         className={btn}
-                        aria-label={s.enabled ? `Sembunyikan ${BLOCK_LABELS[s.type]}` : `Tampilkan ${BLOCK_LABELS[s.type]}`}
-                        title={s.enabled ? "Sembunyikan" : "Tampilkan"}
+                        aria-label={s.enabled ? `Hide ${BLOCK_LABELS[s.type]}` : `Show ${BLOCK_LABELS[s.type]}`}
+                        title={s.enabled ? "Hide" : "Show"}
                         onClick={() => update((d) => void (d.sections[i].enabled = !s.enabled))}
                       >
                         {s.enabled ? "👁" : "◌"}
                       </button>
-                      <button type="button" className={btn} aria-label={`Naikkan ${BLOCK_LABELS[s.type]}`} disabled={i === 0} onClick={() => move(i, i - 1)}>
+                      <button type="button" className={btn} aria-label={`Move ${BLOCK_LABELS[s.type]} up`} disabled={i === 0} onClick={() => move(i, i - 1)}>
                         ↑
                       </button>
                       <button
                         type="button"
                         className={btn}
-                        aria-label={`Turunkan ${BLOCK_LABELS[s.type]}`}
+                        aria-label={`Move ${BLOCK_LABELS[s.type]} down`}
                         disabled={i === sections.length - 1}
                         onClick={() => move(i, i + 1)}
                       >
@@ -146,7 +146,7 @@ export function HomeForm({
             <select
               className={inputClass}
               value=""
-              aria-label="Tambah section"
+              aria-label="Add section"
               onChange={(ev) => {
                 const type = ev.target.value as BlockType;
                 if (!type) return;
@@ -155,7 +155,7 @@ export function HomeForm({
                 setSelectedId(block.id);
               }}
             >
-              <option value="">+ Tambah section…</option>
+              <option value="">+ Add section…</option>
               {missing.map((t) => (
                 <option key={t} value={t}>
                   {BLOCK_LABELS[t]}
@@ -168,7 +168,7 @@ export function HomeForm({
         {selected ? (
           <div className="flex flex-col gap-6">
             <Section title={BLOCK_LABELS[selected.type]}>
-              <Toggle label="Tampilkan di website" checked={selected.enabled} onChange={(x) => update((d) => void (d.sections[index].enabled = x))} />
+              <Toggle label="Show on website" checked={selected.enabled} onChange={(x) => update((d) => void (d.sections[index].enabled = x))} />
               {VARIANTS[selected.type].length > 1 && (
                 <Segmented
                   label="Layout"
@@ -180,13 +180,13 @@ export function HomeForm({
               <button
                 type="button"
                 onClick={() => {
-                  if (!confirm(`Hapus section ${BLOCK_LABELS[selected.type]}? Isinya akan hilang dari draft.`)) return;
+                  if (!confirm(`Delete the ${BLOCK_LABELS[selected.type]} section? Its content will be removed from the draft.`)) return;
                   update((d) => void d.sections.splice(index, 1));
                   setSelectedId(sections[index === 0 ? 1 : 0]?.id);
                 }}
                 className="w-fit text-xs text-red-600 hover:underline"
               >
-                Hapus section ini
+                Delete this section
               </button>
             </Section>
             <BlockEditor
@@ -200,7 +200,7 @@ export function HomeForm({
             />
           </div>
         ) : (
-          <p className="text-sm text-neutral-500">Belum ada section. Tambahkan dari daftar.</p>
+          <p className="text-sm text-neutral-500">No sections yet. Add one from the list.</p>
         )}
       </div>
       <AutosaveBar e={e} />
@@ -255,18 +255,18 @@ function HeroEditor({ block, set, err, errs }: EditorProps<"hero">) {
   const p = patch(block, set);
   return (
     <>
-      <Section title="Konten">
-        <ImageInput label="Gambar" value={c.image} errors={errs("content.image")} hint="Landscape, min. 2000px lebar" onChange={(image) => p.content({ image })} />
+      <Section title="Content">
+        <ImageInput label="Image" value={c.image} errors={errs("content.image")} hint="Landscape, min. 2000px wide" onChange={(image) => p.content({ image })} />
         <MobileImageInput value={c.mobileImage} errors={errs("content.mobileImage")} onChange={(mobileImage) => p.content({ mobileImage })} />
-        <TextInput label="Overline" value={c.overline} max={40} error={err("content.overline")} hint="Opsional, teks kecil di atas judul" onChange={(overline) => p.content({ overline })} />
-        <TextInput label="Judul" value={c.headline} max={60} error={err("content.headline")} onChange={(headline) => p.content({ headline })} />
-        <TextInput label="Subjudul" value={c.subcopy} max={140} multiline error={err("content.subcopy")} hint="Opsional" onChange={(subcopy) => p.content({ subcopy })} />
-        <LinkInput label="Tombol" value={c.cta} errors={errs("content.cta")} onChange={(cta) => p.content({ cta })} />
+        <TextInput label="Overline" value={c.overline} max={40} error={err("content.overline")} hint="Optional small text above the headline" onChange={(overline) => p.content({ overline })} />
+        <TextInput label="Headline" value={c.headline} max={60} error={err("content.headline")} onChange={(headline) => p.content({ headline })} />
+        <TextInput label="Subcopy" value={c.subcopy} max={140} multiline error={err("content.subcopy")} hint="Optional" onChange={(subcopy) => p.content({ subcopy })} />
+        <LinkInput label="Button" value={c.cta} errors={errs("content.cta")} onChange={(cta) => p.content({ cta })} />
       </Section>
       {block.variant === "full-bleed" && (
-        <Section title="Gaya">
+        <Section title="Style">
           <Segmented
-            label="Tinggi (% layar)"
+            label="Height (% viewport)"
             value={s.height}
             options={[
               { value: "70", label: "70" },
@@ -276,7 +276,7 @@ function HeroEditor({ block, set, err, errs }: EditorProps<"hero">) {
             ]}
             onChange={(height) => p.style({ height })}
           />
-          <Slider label="Gelap overlay" min={0} max={0.8} step={0.01} value={s.overlayOpacity} onChange={(overlayOpacity) => p.style({ overlayOpacity })} />
+          <Slider label="Overlay darkness" min={0} max={0.8} step={0.01} value={s.overlayOpacity} onChange={(overlayOpacity) => p.style({ overlayOpacity })} />
         </Section>
       )}
     </>
@@ -293,13 +293,13 @@ function CategoriesEditor({
   const p = patch(block, set);
   return (
     <>
-      <Section title="Konten & gaya">
-        <TextInput label="Label aksesibilitas" value={block.content.label} max={40} error={err("content.label")} onChange={(label) => p.content({ label })} />
-        <Segmented label="Rasio gambar" value={block.style.aspectRatio} options={ASPECTS} onChange={(aspectRatio) => p.style({ aspectRatio })} />
+      <Section title="Content & style">
+        <TextInput label="Accessibility label" value={block.content.label} max={40} error={err("content.label")} onChange={(label) => p.content({ label })} />
+        <Segmented label="Image aspect ratio" value={block.style.aspectRatio} options={ASPECTS} onChange={(aspectRatio) => p.style({ aspectRatio })} />
       </Section>
       <Section
-        title="Daftar kategori"
-        description="Dipakai di section Kategori (home), tab halaman shop, dan breadcrumb produk. Perubahan kategori langsung tampil di website."
+        title="Categories"
+        description="Used in the Home Categories section, shop page tabs, and product breadcrumbs. Category changes go live immediately."
       >
         {canManageCategories ? (
           <div className="flex flex-col gap-3">
@@ -315,7 +315,7 @@ function CategoriesEditor({
         ) : (
           <div className="flex flex-col gap-2">
             {categories.length === 0 ? (
-              <p className="text-sm text-neutral-500">Belum ada kategori.</p>
+              <p className="text-sm text-neutral-500">No categories yet.</p>
             ) : (
               <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
                 {categories.map((c) => (
@@ -328,7 +328,7 @@ function CategoriesEditor({
                 ))}
               </ul>
             )}
-            <p className="text-xs text-neutral-500">Hanya admin yang bisa menambah atau mengubah kategori.</p>
+            <p className="text-xs text-neutral-500">Only admins can add or edit categories.</p>
           </div>
         )}
       </Section>
@@ -341,25 +341,25 @@ function NewArrivalsEditor({ block, set, err, errs, products }: EditorProps<"new
   const p = patch(block, set);
   return (
     <>
-      <Section title="Konten">
-        <TextInput label="Judul" value={c.title} max={40} error={err("content.title")} onChange={(title) => p.content({ title })} />
-        <Toggle label="Tampilkan link “lihat semua”" checked={c.viewAll.enabled} onChange={(enabled) => p.content({ viewAll: { ...c.viewAll, enabled } })} />
+      <Section title="Content">
+        <TextInput label="Heading" value={c.title} max={40} error={err("content.title")} onChange={(title) => p.content({ title })} />
+        <Toggle label="Show “View all” link" checked={c.viewAll.enabled} onChange={(enabled) => p.content({ viewAll: { ...c.viewAll, enabled } })} />
         {c.viewAll.enabled && (
           <LinkInput label="Link" value={c.viewAll} errors={errs("content.viewAll")} onChange={(l) => p.content({ viewAll: { ...c.viewAll, ...l } })} />
         )}
       </Section>
-      <Section title="Produk">
+      <Section title="Products">
         <Select
-          label="Sumber produk"
+          label="Product source"
           value={c.source}
           options={[
-            { value: "flagged", label: "Produk bertanda “New arrival”" },
-            { value: "latest", label: "Produk terbaru" },
-            { value: "manual", label: "Pilih manual" },
+            { value: "flagged", label: "Products flagged “New arrival”" },
+            { value: "latest", label: "Latest products" },
+            { value: "manual", label: "Manual selection" },
           ]}
           onChange={(source) => p.content({ source })}
         />
-        <NumberInput label="Jumlah maksimal" min={2} max={12} value={c.maxItems} error={err("content.maxItems")} onChange={(maxItems) => p.content({ maxItems: maxItems ?? 4 })} />
+        <NumberInput label="Max items" min={2} max={12} value={c.maxItems} error={err("content.maxItems")} onChange={(maxItems) => p.content({ maxItems: maxItems ?? 4 })} />
         {c.source === "manual" && (
           <ManualProducts
             slugs={c.productSlugs}
@@ -370,13 +370,13 @@ function NewArrivalsEditor({ block, set, err, errs, products }: EditorProps<"new
           />
         )}
       </Section>
-      <Section title="Gaya">
+      <Section title="Style">
         <Segmented
-          label="Posisi judul"
+          label="Heading alignment"
           value={block.style.headerAlign}
           options={[
-            { value: "left", label: "Kiri" },
-            { value: "center", label: "Tengah" },
+            { value: "left", label: "Left" },
+            { value: "center", label: "Center" },
           ]}
           onChange={(headerAlign) => p.style({ headerAlign })}
         />
@@ -396,17 +396,17 @@ function FeatureDuoEditor({ block, set, err, errs }: EditorProps<"featureDuo">) 
   return (
     <>
       {c.cards.map((card, i) => (
-        <Section key={i} title={`Kartu ${i + 1}`}>
-          <ImageInput label="Gambar" value={card.image} errors={errs(`content.cards.${i}.image`)} hint="Portrait 4:5" onChange={(image) => setCard(i as 0 | 1, { ...card, image })} />
+        <Section key={i} title={`Card ${i + 1}`}>
+          <ImageInput label="Image" value={card.image} errors={errs(`content.cards.${i}.image`)} hint="Portrait 4:5" onChange={(image) => setCard(i as 0 | 1, { ...card, image })} />
           <MobileImageInput value={card.mobileImage} errors={errs(`content.cards.${i}.mobileImage`)} onChange={(mobileImage) => setCard(i as 0 | 1, { ...card, mobileImage })} />
-          <TextInput label="Judul" value={card.title} max={24} error={err(`content.cards.${i}.title`)} onChange={(title) => setCard(i as 0 | 1, { ...card, title })} />
-          <LinkInput label="Tombol" value={card.cta} errors={errs(`content.cards.${i}.cta`)} onChange={(cta) => setCard(i as 0 | 1, { ...card, cta })} />
+          <TextInput label="Title" value={card.title} max={24} error={err(`content.cards.${i}.title`)} onChange={(title) => setCard(i as 0 | 1, { ...card, title })} />
+          <LinkInput label="Button" value={card.cta} errors={errs(`content.cards.${i}.cta`)} onChange={(cta) => setCard(i as 0 | 1, { ...card, cta })} />
         </Section>
       ))}
-      <Section title="Gaya">
-        <TextInput label="Label aksesibilitas" value={c.label} max={40} error={err("content.label")} onChange={(label) => p.content({ label })} />
-        <Segmented label="Rasio gambar" value={block.style.aspectRatio} options={[ASPECTS[1], ASPECTS[2], ASPECTS[0]]} onChange={(aspectRatio) => p.style({ aspectRatio })} />
-        <Slider label="Gelap overlay" min={0} max={0.8} step={0.01} value={block.style.overlayOpacity} onChange={(overlayOpacity) => p.style({ overlayOpacity })} />
+      <Section title="Style">
+        <TextInput label="Accessibility label" value={c.label} max={40} error={err("content.label")} onChange={(label) => p.content({ label })} />
+        <Segmented label="Image aspect ratio" value={block.style.aspectRatio} options={[ASPECTS[1], ASPECTS[2], ASPECTS[0]]} onChange={(aspectRatio) => p.style({ aspectRatio })} />
+        <Slider label="Overlay darkness" min={0} max={0.8} step={0.01} value={block.style.overlayOpacity} onChange={(overlayOpacity) => p.style({ overlayOpacity })} />
       </Section>
     </>
   );
@@ -417,38 +417,38 @@ function WeaverEditor({ block, set, err, errs }: EditorProps<"weaver">) {
   const p = patch(block, set);
   return (
     <>
-      <Section title="Konten">
+      <Section title="Content">
         {c.image ? (
-          <ImageInput label="Foto penenun" value={c.image} errors={errs("content.image")} hint="Portrait 3:4" onChange={(image) => p.content({ image })} onRemove={() => p.content({ image: null })} />
+          <ImageInput label="Weaver portrait" value={c.image} errors={errs("content.image")} hint="Portrait 3:4" onChange={(image) => p.content({ image })} onRemove={() => p.content({ image: null })} />
         ) : (
-          <button type="button" className="w-fit rounded-md border border-dashed border-neutral-300 px-3 py-1.5 text-sm text-neutral-600" onClick={() => p.content({ image: { src: "", alt: c.overline || "Foto penenun" } })}>
-            + Tambah foto (saat ini placeholder)
+          <button type="button" className="w-fit rounded-md border border-dashed border-neutral-300 px-3 py-1.5 text-sm text-neutral-600" onClick={() => p.content({ image: { src: "", alt: c.overline || "Weaver portrait" } })}>
+            + Add photo (currently placeholder)
           </button>
         )}
         <TextInput label="Overline" value={c.overline} max={40} error={err("content.overline")} onChange={(overline) => p.content({ overline })} />
-        <TextInput label="Kutipan" value={c.quote} max={200} multiline error={err("content.quote")} onChange={(quote) => p.content({ quote })} />
-        <RichTextInput label="Cerita" value={c.body} max={500} rows={4} error={err("content.body")} onChange={(body) => p.content({ body })} />
+        <TextInput label="Quote" value={c.quote} max={200} multiline error={err("content.quote")} onChange={(quote) => p.content({ quote })} />
+        <RichTextInput label="Story" value={c.body} max={500} rows={4} error={err("content.body")} onChange={(body) => p.content({ body })} />
         {c.link ? (
           <>
             <LinkInput label="Link" value={c.link} errors={errs("content.link")} onChange={(link) => p.content({ link })} />
             <button type="button" className="w-fit text-xs text-red-600 hover:underline" onClick={() => p.content({ link: null })}>
-              Hapus link
+              Remove link
             </button>
           </>
         ) : (
           <button type="button" className="w-fit text-sm text-neutral-600 underline" onClick={() => p.content({ link: { label: "Read their story", href: "/" } })}>
-            + Tambah link
+            + Add link
           </button>
         )}
       </Section>
-      <Section title="Gaya">
+      <Section title="Style">
         <Segmented
           label="Background"
           value={block.style.background}
           options={[
             { value: "secondary", label: "Secondary" },
-            { value: "ink", label: "Gelap" },
-            { value: "surface", label: "Terang" },
+            { value: "ink", label: "Dark" },
+            { value: "surface", label: "Light" },
           ]}
           onChange={(background) => p.style({ background })}
         />
@@ -461,18 +461,18 @@ function GiftCardEditor({ block, set, err, errs }: EditorProps<"giftCard">) {
   const { content: c } = block;
   const p = patch(block, set);
   return (
-    <Section title="Konten">
-      <ImageInput label="Gambar kartu" value={c.image} errors={errs("content.image")} hint="Landscape 4:3" onChange={(image) => p.content({ image })} />
-      <TextInput label="Judul" value={c.title} max={60} error={err("content.title")} onChange={(title) => p.content({ title })} />
-      <TextInput label="Deskripsi" value={c.body} max={240} multiline error={err("content.body")} hint="Opsional" onChange={(body) => p.content({ body })} />
-      <LinkInput label="Tombol" value={c.cta} errors={errs("content.cta")} onChange={(cta) => p.content({ cta })} />
+    <Section title="Content">
+      <ImageInput label="Card image" value={c.image} errors={errs("content.image")} hint="Landscape 4:3" onChange={(image) => p.content({ image })} />
+      <TextInput label="Heading" value={c.title} max={60} error={err("content.title")} onChange={(title) => p.content({ title })} />
+      <TextInput label="Description" value={c.body} max={240} multiline error={err("content.body")} hint="Optional" onChange={(body) => p.content({ body })} />
+      <LinkInput label="Button" value={c.cta} errors={errs("content.cta")} onChange={(cta) => p.content({ cta })} />
     </Section>
   );
 }
 
 // ─── Product picker ─────────────────────────────────────────────────────────
 
-const STATUS_LABEL = { draft: "Draft", active: "Aktif", archived: "Arsip" } as const;
+const STATUS_LABEL = { draft: "Draft", active: "Active", archived: "Archived" } as const;
 
 function Thumb({ src, size = 40 }: { src: string | null; size?: number }) {
   return (
@@ -503,7 +503,7 @@ function ManualProducts({
   return (
     <div className="flex flex-col gap-2">
       {slugs.length === 0 ? (
-        <p className="rounded-md border border-dashed border-neutral-300 px-3 py-4 text-center text-sm text-neutral-500">Belum ada produk dipilih.</p>
+        <p className="rounded-md border border-dashed border-neutral-300 px-3 py-4 text-center text-sm text-neutral-500">No products selected yet.</p>
       ) : (
         <div className="flex flex-col gap-1">
           <SortableList keys={slugs} onMove={(from, to) => onChange(arrayMove(slugs, from, to))}>
@@ -518,20 +518,20 @@ function ManualProducts({
                       <span className="min-w-0 flex-1 text-sm">
                         <span className="block truncate">{product?.name ?? slug}</span>
                         {!product ? (
-                          <span className="text-xs text-red-600">Produk tidak ditemukan / diarsipkan</span>
+                          <span className="text-xs text-red-600">Product not found or archived</span>
                         ) : product.status !== "active" ? (
-                          <span className="text-xs text-amber-700">Masih draft, belum tampil di website</span>
+                          <span className="text-xs text-amber-700">Still draft, not visible on website</span>
                         ) : (
                           <span className="text-xs text-neutral-500">{formatPrice(product.price)}</span>
                         )}
                       </span>
-                      <button type="button" className={btn} disabled={i === 0} aria-label={`Naikkan ${product?.name ?? slug}`} onClick={() => onChange(arrayMove(slugs, i, i - 1))}>
+                      <button type="button" className={btn} disabled={i === 0} aria-label={`Move ${product?.name ?? slug} up`} onClick={() => onChange(arrayMove(slugs, i, i - 1))}>
                         ↑
                       </button>
                       <button
                         type="button"
                         className={`${btn} hover:text-red-600`}
-                        aria-label={`Hapus ${product?.name ?? slug}`}
+                        aria-label={`Remove ${product?.name ?? slug}`}
                         onClick={() => onChange(slugs.filter((x) => x !== slug))}
                       >
                         ✕
@@ -550,7 +550,7 @@ function ManualProducts({
         onClick={() => setOpen(true)}
         className="w-fit rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50"
       >
-        Pilih produk… <span className="text-neutral-400">({slugs.length}/{max})</span>
+        Select products… <span className="text-neutral-400">({slugs.length}/{max})</span>
       </button>
       {open && <ProductPickerDialog products={products} selected={slugs} max={max} onClose={() => setOpen(false)} onConfirm={onChange} />}
     </div>
@@ -597,10 +597,10 @@ function ProductPickerDialog({
       <header className="flex flex-col gap-3 border-b border-neutral-200 p-4">
         <div className="flex items-center justify-between">
           <h2 id={titleId} className="text-base font-semibold">
-            Pilih produk
+            Select products
           </h2>
           <span className={`text-sm tabular-nums ${full ? "font-medium text-amber-700" : "text-neutral-500"}`}>
-            {picked.length}/{max} dipilih
+            {picked.length}/{max} selected
           </span>
         </div>
         <input
@@ -608,13 +608,13 @@ function ProductPickerDialog({
           autoFocus
           value={query}
           onChange={(ev) => setQuery(ev.target.value)}
-          placeholder="Cari nama atau kategori…"
-          aria-label="Cari produk"
+          placeholder="Search by name or category…"
+          aria-label="Search products"
           className={inputClass}
         />
       </header>
       <ul className="min-h-0 flex-1 overflow-y-auto p-2">
-        {shown.length === 0 && <li className="px-3 py-8 text-center text-sm text-neutral-500">Tidak ada produk yang cocok.</li>}
+        {shown.length === 0 && <li className="px-3 py-8 text-center text-sm text-neutral-500">No matching products.</li>}
         {shown.map((x) => {
           const on = picked.includes(x.slug);
           const order = picked.indexOf(x.slug) + 1;
@@ -640,11 +640,11 @@ function ProductPickerDialog({
       </ul>
       <footer className="flex items-center justify-between gap-2 border-t border-neutral-200 p-3">
         <button type="button" onClick={() => setPicked([])} disabled={picked.length === 0} className="text-sm text-neutral-600 hover:underline disabled:opacity-40">
-          Kosongkan
+          Clear
         </button>
         <div className="flex gap-2">
           <button type="button" onClick={onClose} className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50">
-            Batal
+            Cancel
           </button>
           <button
             type="button"
@@ -654,7 +654,7 @@ function ProductPickerDialog({
             }}
             className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700"
           >
-            Simpan pilihan
+            Save selection
           </button>
         </div>
       </footer>

@@ -11,7 +11,7 @@ export function ListEditor<T>({
   onChange,
   render,
   create,
-  addLabel = "Tambah",
+  addLabel = "Add",
   max,
   min = 0,
   itemLabel,
@@ -48,16 +48,16 @@ export function ListEditor<T>({
                     </span>
                   </span>
                   <div className="flex items-center gap-0.5">
-                    <button type="button" className={btn} aria-label="Naikkan" disabled={i === 0} onClick={() => move(i, i - 1)}>
+                    <button type="button" className={btn} aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}>
                       ↑
                     </button>
-                    <button type="button" className={btn} aria-label="Turunkan" disabled={i === items.length - 1} onClick={() => move(i, i + 1)}>
+                    <button type="button" className={btn} aria-label="Move down" disabled={i === items.length - 1} onClick={() => move(i, i + 1)}>
                       ↓
                     </button>
                     <button
                       type="button"
                       className={`${btn} hover:text-red-600`}
-                      aria-label="Hapus"
+                      aria-label="Remove"
                       disabled={items.length <= min}
                       onClick={() => {
                         list.remove(i);

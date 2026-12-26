@@ -35,10 +35,10 @@ export function ChangePasswordForm() {
   const notify = useToast();
 
   return (
-    <Section title="Ganti password">
-      <PasswordInput label="Password lama" autoComplete="current-password" value={v.current} error={errors.current} onChange={(current) => setV({ ...v, current })} />
-      <PasswordInput label="Password baru" value={v.password} error={errors.password} hint="Minimal 10 karakter" onChange={(password) => setV({ ...v, password })} />
-      <PasswordInput label="Ulangi password baru" value={v.confirm} error={errors.confirm} onChange={(confirm) => setV({ ...v, confirm })} />
+    <Section title="Change password">
+      <PasswordInput label="Current password" autoComplete="current-password" value={v.current} error={errors.current} onChange={(current) => setV({ ...v, current })} />
+      <PasswordInput label="New password" value={v.password} error={errors.password} hint="At least 10 characters" onChange={(password) => setV({ ...v, password })} />
+      <PasswordInput label="Confirm new password" value={v.confirm} error={errors.confirm} onChange={(confirm) => setV({ ...v, confirm })} />
       <button
         type="button"
         disabled={pending || !v.current || !v.password}
@@ -52,7 +52,7 @@ export function ChangePasswordForm() {
         }
         className="w-fit rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40"
       >
-        {pending ? "Menyimpan…" : "Ganti password"}
+        {pending ? "Saving…" : "Change password"}
       </button>
     </Section>
   );

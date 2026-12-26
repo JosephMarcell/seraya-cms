@@ -10,8 +10,8 @@ import { contrastRatio } from "./contrast";
  * cannot publish content that breaks the layout or accessibility.
  */
 
-const text = (max: number) => z.string().trim().max(max, `Maksimal ${max} karakter`);
-const required = (max: number) => text(max).min(1, "Wajib diisi");
+const text = (max: number) => z.string().trim().max(max, `Maximum ${max} characters`);
+const required = (max: number) => text(max).min(1, "Required");
 
 /** Internal path ("/shop/tote", "#weavers") or absolute http(s) URL. */
 const href = z
@@ -19,16 +19,16 @@ const href = z
   .trim()
   .max(300)
   .refine((v) => v === "" || v.startsWith("/") || v.startsWith("#") || /^https?:\/\//.test(v), {
-    message: "Gunakan path internal (/...) atau URL http(s)",
+    message: "Use an internal path (/...) or http(s) URL",
   });
 
 /** Only hosts next.config allows, so a pasted URL can't break next/image. */
 const imageSrc = z
   .string()
   .trim()
-  .min(1, "Pilih gambar")
+  .min(1, "Select an image")
   .refine((v) => v.startsWith("/images/") || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(v), {
-    message: "Upload gambar, atau pakai path /images/...",
+    message: "Upload an image, or use a /images/... path",
   });
 
 /** 0–1 from the top-left. Drives object-position so crops keep the subject in frame. */
@@ -48,7 +48,7 @@ export const mobileImageSchema = z
 
 export const linkSchema = z.object({
   label: required(40),
-  href: href.refine((v) => v !== "", "Wajib diisi"),
+  href: href.refine((v) => v !== "", "Required"),
 });
 
 /** Footer links may be plain text until their page exists. */
@@ -57,7 +57,7 @@ const optionalLinkSchema = z.object({ label: required(40), href });
 const hex = z
   .string()
   .trim()
-  .regex(/^#[0-9a-fA-F]{6}$/, "Format warna #RRGGBB");
+  .regex(/^#[0-9a-fA-F]{6}$/, "Color format #RRGGBB");
 
 // ─── Global ─────────────────────────────────────────────────────────────────
 
@@ -74,7 +74,7 @@ export const brandSchema = z.object({
 
 export const seoSchema = z.object({
   titleDefault: required(70),
-  titleTemplate: required(70).refine((v) => v.includes("%s"), "Harus memuat %s (judul halaman)"),
+  titleTemplate: required(70).refine((v) => v.includes("%s"), "Must include %s (page title)"),
   description: required(160),
 });
 
@@ -95,11 +95,11 @@ export const DISPLAY_FONTS = ["fraunces", "cormorant", "geist"] as const;
 
 /** Pairs that must stay readable (WCAG AA, 4.5:1 for body-size text). */
 export const CONTRAST_RULES: { fg: ThemeToken | "white"; bg: ThemeToken; label: string }[] = [
-  { fg: "ink", bg: "canvas", label: "Teks utama di atas background" },
-  { fg: "muted", bg: "canvas", label: "Teks sekunder di atas background" },
-  { fg: "white", bg: "primary", label: "Teks putih di atas warna primary" },
-  { fg: "white", bg: "primaryHover", label: "Teks putih di atas primary hover" },
-  { fg: "white", bg: "secondary", label: "Teks putih di atas warna secondary" },
+  { fg: "ink", bg: "canvas", label: "Primary text on background" },
+  { fg: "muted", bg: "canvas", label: "Secondary text on background" },
+  { fg: "white", bg: "primary", label: "White text on primary color" },
+  { fg: "white", bg: "primaryHover", label: "White text on primary hover" },
+  { fg: "white", bg: "secondary", label: "White text on secondary color" },
 ];
 
 export const themeSchema = z
@@ -123,14 +123,14 @@ export const themeSchema = z
         ctx.addIssue({
           code: "custom",
           path: [rule.bg === "canvas" ? rule.fg : rule.bg],
-          message: `${rule.label}: kontras ${ratio.toFixed(2)}:1, minimal 4.5:1`,
+          message: `${rule.label}: contrast ${ratio.toFixed(2)}:1, minimum 4.5:1`,
         });
       }
     }
   });
 
 export const headerSchema = z.object({
-  navLinks: z.array(linkSchema).min(1, "Minimal 1 link").max(6, "Maksimal 6 link"),
+  navLinks: z.array(linkSchema).min(1, "At least 1 link").max(6, "Maximum 6 links"),
   showSearch: z.boolean(),
   showAccount: z.boolean(),
   sticky: z.boolean(),
@@ -143,7 +143,7 @@ export const footerSchema = z.object({
   blurb: text(200),
   columns: z
     .array(z.object({ title: required(30), links: z.array(optionalLinkSchema).max(8) }))
-    .max(4, "Maksimal 4 kolom"),
+    .max(4, "Maximum 4 columns"),
   newsletter: z.object({
     enabled: z.boolean(),
     title: required(30),
@@ -253,7 +253,7 @@ export const blockSchema = z.discriminatedUnion("type", [
 export const homeSchema = z.object({
   sections: z
     .array(blockSchema)
-    .refine((s) => new Set(s.map((b) => b.type)).size === s.length, "Setiap tipe section hanya boleh satu"),
+    .refine((s) => new Set(s.map((b) => b.type)).size === s.length, "Each section type can only appear once"),
 });
 
 // ─── Other pages ────────────────────────────────────────────────────────────
@@ -268,14 +268,14 @@ export const productPageSchema = z.object({
   accordions: z
     .array(z.object({ key: z.enum(ACCORDION_KEYS), label: required(40), enabled: z.boolean() }))
     .length(ACCORDION_KEYS.length)
-    .refine((a) => new Set(a.map((x) => x.key)).size === a.length, "Accordion duplikat"),
+    .refine((a) => new Set(a.map((x) => x.key)).size === a.length, "Duplicate accordion"),
   related: z.object({ enabled: z.boolean(), title: required(40), maxItems: z.number().int().min(2).max(12) }),
 });
 
 const slug = z
   .string()
   .trim()
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Huruf kecil, angka dan tanda hubung saja");
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers, and hyphens only");
 
 export const shopPageSchema = z.object({
   overline: text(24),
@@ -283,7 +283,7 @@ export const shopPageSchema = z.object({
   collectionsTabLabel: required(30),
   /** Extra /shop/[slug] views that group several categories, e.g. "Small Bags". */
   collections: z
-    .array(z.object({ slug, label: required(30), categoryIds: z.array(z.string()).min(1, "Pilih minimal 1 kategori") }))
+    .array(z.object({ slug, label: required(30), categoryIds: z.array(z.string()).min(1, "Select at least 1 category") }))
     .max(6),
 });
 
@@ -330,13 +330,13 @@ export const settingsGroups = {
     }),
   },
   theme: {
-    label: "Tema & Warna",
+    label: "Theme & Colors",
     schema: themeSchema,
     get: (s: SiteSettings) => s.global.theme,
     set: (s: SiteSettings, v: SiteSettings["global"]["theme"]) => ({ ...s, global: { ...s.global, theme: v } }),
   },
   header: {
-    label: "Header & Navigasi",
+    label: "Header & Navigation",
     schema: headerSchema,
     get: (s: SiteSettings) => s.global.header,
     set: (s: SiteSettings, v: SiteSettings["global"]["header"]) => ({ ...s, global: { ...s.global, header: v } }),
@@ -348,25 +348,25 @@ export const settingsGroups = {
     set: (s: SiteSettings, v: SiteSettings["global"]["footer"]) => ({ ...s, global: { ...s.global, footer: v } }),
   },
   home: {
-    label: "Halaman Home",
+    label: "Home Page",
     schema: homeSchema,
     get: (s: SiteSettings) => s.pages.home,
     set: (s: SiteSettings, v: SiteSettings["pages"]["home"]) => ({ ...s, pages: { ...s.pages, home: v } }),
   },
   product: {
-    label: "Halaman Produk",
+    label: "Product Page",
     schema: productPageSchema,
     get: (s: SiteSettings) => s.pages.product,
     set: (s: SiteSettings, v: SiteSettings["pages"]["product"]) => ({ ...s, pages: { ...s.pages, product: v } }),
   },
   shop: {
-    label: "Halaman Shop",
+    label: "Shop Page",
     schema: shopPageSchema,
     get: (s: SiteSettings) => s.pages.shop,
     set: (s: SiteSettings, v: SiteSettings["pages"]["shop"]) => ({ ...s, pages: { ...s.pages, shop: v } }),
   },
   policies: {
-    label: "Kebijakan",
+    label: "Policies",
     schema: policiesSchema,
     get: (s: SiteSettings) => s.global.policies,
     set: (s: SiteSettings, v: SiteSettings["global"]["policies"]) => ({ ...s, global: { ...s.global, policies: v } }),

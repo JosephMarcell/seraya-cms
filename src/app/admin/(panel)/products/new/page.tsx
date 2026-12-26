@@ -5,7 +5,7 @@ import { verifySession } from "@/lib/auth/session";
 import { listCategoriesForAdmin } from "@/lib/products/admin";
 import type { ProductInput } from "@/lib/products/schema";
 
-export const metadata = { title: "Produk baru" };
+export const metadata = { title: "New Product" };
 
 export default async function NewProductPage() {
   const [user, categories] = await Promise.all([verifySession(), listCategoriesForAdmin()]);
@@ -31,9 +31,9 @@ export default async function NewProductPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <Link href="/admin/products" className="text-sm text-neutral-500 hover:text-neutral-900">
-        ← Semua produk
+        ← All products
       </Link>
-      <h1 className="mt-2 mb-6 text-xl font-semibold">Produk baru</h1>
+      <h1 className="mt-2 mb-6 text-xl font-semibold">New Product</h1>
       <ProductForm id={null} canGoLive={can(user.role, "products.live")} initial={initial} categories={categories.map((c) => ({ id: c.id, label: c.label }))} />
     </div>
   );

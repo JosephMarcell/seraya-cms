@@ -4,7 +4,7 @@ export type ActionResult =
   | { ok: true; message: string }
   | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
-/** Zod issues → { "content.headline": "Wajib diisi" } for inline form errors. */
+/** Zod issues → { "content.headline": "Required" } for inline form errors. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of error.issues) {
@@ -17,7 +17,7 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
 export function invalid(error: z.ZodError): ActionResult {
   const errors = fieldErrors(error);
   const count = Object.keys(errors).length;
-  return { ok: false, message: `Periksa ${count} isian yang belum valid.`, fieldErrors: errors };
+  return { ok: false, message: `Please check ${count} invalid ${count === 1 ? "field" : "fields"}.`, fieldErrors: errors };
 }
 
-export const UNAUTHORIZED: ActionResult = { ok: false, message: "Sesi berakhir. Silakan login lagi." };
+export const UNAUTHORIZED: ActionResult = { ok: false, message: "Session expired. Please sign in again." };

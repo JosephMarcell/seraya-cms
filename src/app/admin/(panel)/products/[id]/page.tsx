@@ -6,7 +6,7 @@ import { verifySession } from "@/lib/auth/session";
 import { getProductForAdmin, listCategoriesForAdmin } from "@/lib/products/admin";
 import type { ProductInput } from "@/lib/products/schema";
 
-export const metadata = { title: "Edit produk" };
+export const metadata = { title: "Edit Product" };
 
 export default async function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
   const { id } = await params;
@@ -37,11 +37,11 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
     <div className="mx-auto max-w-5xl">
       <div className="flex items-center justify-between gap-4">
         <Link href="/admin/products" className="text-sm text-neutral-500 hover:text-neutral-900">
-          ← Semua produk
+          ← All products
         </Link>
         {product.status === "active" && (
           <a href={`/products/${product.slug}`} target="_blank" rel="noopener" className="text-sm text-neutral-500 hover:text-neutral-900">
-            Lihat di website ↗
+            View on website ↗
           </a>
         )}
       </div>

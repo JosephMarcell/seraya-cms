@@ -124,7 +124,7 @@ export const DEFAULT_BLOCKS: { [T in BlockType]: BlockOf<T> } = {
 
 export const BLOCK_LABELS: Record<BlockType, string> = {
   hero: "Hero",
-  categories: "Kategori",
+  categories: "Categories",
   newArrivals: "New Arrivals",
   featureDuo: "Feature Duo",
   weaver: "Meet the Weaver",

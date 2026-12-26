@@ -20,10 +20,10 @@ function getUploadMode(): Promise<UploadMode> {
   if (!uploadModePromise) {
     uploadModePromise = fetch("/api/upload", { cache: "no-store" })
       .then(async (res) => {
-        if (!res.ok) throw new Error("Gagal memeriksa konfigurasi upload.");
+        if (!res.ok) throw new Error("Failed to check upload configuration.");
         const data = (await res.json()) as { mode?: UploadMode };
         if (data.mode !== "blob" && data.mode !== "local" && data.mode !== "unconfigured") {
-          throw new Error("Konfigurasi upload tidak valid.");
+          throw new Error("Invalid upload configuration.");
         }
         return data.mode;
       })
@@ -42,7 +42,7 @@ function altFromFileName(fileName: string): string {
       .replace(/\.[^/.]+$/, "")
       .replace(/[-_]+/g, " ")
       .trim()
-      .slice(0, 125) || "Gambar"
+      .slice(0, 125) || "Image"
   );
 }
 
@@ -50,7 +50,7 @@ function altFromFileName(fileName: string): string {
 async function uploadImage(file: File): Promise<string> {
   const mode = await getUploadMode();
   if (mode === "unconfigured") {
-    throw new Error("Upload belum dikonfigurasi (BLOB_READ_WRITE_TOKEN kosong).");
+    throw new Error("Uploads are not configured (BLOB_READ_WRITE_TOKEN is empty).");
   }
   if (mode === "blob") {
     const safeName = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
@@ -62,7 +62,7 @@ async function uploadImage(file: File): Promise<string> {
   const res = await fetch("/api/upload", { method: "POST", body: form });
   const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!res.ok || !body.url) {
-    throw new Error(body.error || "Upload gagal");
+    throw new Error(body.error || "Upload failed");
   }
   return body.url;
 }
@@ -75,8 +75,8 @@ function FocalPicker({ src, focal, onChange }: { src: string; focal?: Focal; onC
     <div
       role="slider"
       tabIndex={0}
-      aria-label="Titik fokus gambar"
-      aria-valuetext={`${Math.round(f.x * 100)}% dari kiri, ${Math.round(f.y * 100)}% dari atas`}
+      aria-label="Image focal point"
+      aria-valuetext={`${Math.round(f.x * 100)}% from left, ${Math.round(f.y * 100)}% from top`}
       aria-valuenow={Math.round(f.x * 100)}
       onClick={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
@@ -128,17 +128,17 @@ function SourceField({
   async function onFile(file: File) {
     setUploadError(null);
     if (!ALLOWED_TYPES.has(file.type)) {
-      setUploadError("Format gambar harus JPG, PNG, WebP, atau AVIF.");
+      setUploadError("Image format must be JPG, PNG, WebP, or AVIF.");
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
     if (file.size <= 0) {
-      setUploadError("File gambar kosong.");
+      setUploadError("Image file is empty.");
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
     if (file.size > MAX_BYTES) {
-      setUploadError("Ukuran gambar maksimal 8 MB.");
+      setUploadError("Maximum image size is 8 MB.");
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
@@ -146,7 +146,7 @@ function SourceField({
     try {
       onSrcRef.current(await uploadImage(file), file.name);
     } catch (e) {
-      setUploadError(e instanceof Error ? e.message : "Upload gagal");
+      setUploadError(e instanceof Error ? e.message : "Upload failed");
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -160,7 +160,7 @@ function SourceField({
           id={id}
           type="text"
           value={src}
-          placeholder="/images/... atau upload"
+          placeholder="/images/... or upload"
           aria-invalid={error ? true : undefined}
           className={inputClass}
           onChange={(e) => onSrc(e.target.value)}
@@ -171,7 +171,7 @@ function SourceField({
           onClick={() => fileRef.current?.click()}
           className="shrink-0 rounded-md border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50"
         >
-          {busy ? "Mengupload…" : "Upload"}
+          {busy ? "Uploading…" : "Upload"}
         </button>
         <input
           ref={fileRef}
@@ -191,10 +191,10 @@ function Preview({ src, focal, onFocal }: { src: string; focal?: Focal; onFocal:
       {src && isRenderable(src) ? (
         <>
           <FocalPicker src={src} focal={focal} onChange={onFocal} />
-          <p className="mt-1 text-[11px] leading-tight text-neutral-500">Klik bagian terpenting. Crop di website akan menjaganya tetap terlihat.</p>
+          <p className="mt-1 text-[11px] leading-tight text-neutral-500">Click the key subject. Cropping on the site will keep it in view.</p>
         </>
       ) : (
-        <div className="flex aspect-[4/3] items-center justify-center rounded-md border border-neutral-200 bg-neutral-100 text-xs text-neutral-400">Belum ada gambar</div>
+        <div className="flex aspect-[4/3] items-center justify-center rounded-md border border-neutral-200 bg-neutral-100 text-xs text-neutral-400">No image yet</div>
       )}
     </div>
   );
@@ -246,12 +246,12 @@ export function ImageInput({
           value={value.alt}
           max={125}
           error={errors?.alt}
-          hint="Deskripsikan gambar untuk pembaca layar"
+          hint="Describe the image for screen readers"
           onChange={(alt) => onChange({ ...latestRef.current, alt })}
         />
         {onRemove && (
           <button type="button" onClick={onRemove} className="w-fit text-xs text-red-600 hover:underline">
-            Hapus gambar
+            Remove image
           </button>
         )}
       </div>
@@ -277,8 +277,8 @@ export function MobileImageInput({
   return (
     <div className="flex flex-col gap-3 rounded-md border border-dashed border-neutral-300 p-3">
       <Toggle
-        label="Gambar berbeda untuk mobile"
-        hint="Mis. versi portrait agar produk tidak terpotong di HP. Alt text memakai gambar utama."
+        label="Separate image for mobile"
+        hint="E.g. a portrait crop so products are not cut off on phones. Reuses the main alt text."
         checked={value !== null}
         onChange={(on) => onChange(on ? { src: "" } : null)}
       />
@@ -296,8 +296,8 @@ export function MobileImageInput({
           <div className="flex-1">
             <SourceField
               id={id}
-              label="Gambar mobile"
-              hint="Portrait 4:5 atau 9:16"
+              label="Mobile image"
+              hint="Portrait 4:5 or 9:16"
               src={value.src}
               error={errors?.src}
               onSrc={(src) => {
@@ -363,7 +363,7 @@ export function LogoInput({
         />
         {value && (
           <button type="button" onClick={() => onChange(null)} className="w-fit text-xs text-red-600 hover:underline">
-            Hapus logo
+            Remove logo
           </button>
         )}
       </div>

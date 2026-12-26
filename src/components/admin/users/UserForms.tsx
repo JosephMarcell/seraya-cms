@@ -12,7 +12,7 @@ const ROLES = [
   { value: "admin", label: "Admin" },
 ] as const;
 
-const fmt = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
+const fmt = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
 
 type User = { id: string; email: string; name: string; role: Role; active: boolean; lastLoginAt: Date | null };
 
@@ -37,14 +37,14 @@ export function UserRow({ user, isSelf }: { user: User; isSelf: boolean }) {
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium">
-            {user.name} {isSelf && <span className="text-xs font-normal text-neutral-500">(kamu)</span>}
+            {user.name} {isSelf && <span className="text-xs font-normal text-neutral-500">(you)</span>}
           </span>
           <span className="block truncate text-xs text-neutral-500">
-            {user.email} · {user.lastLoginAt ? `login ${fmt.format(user.lastLoginAt)}` : "belum pernah login"}
+            {user.email} · {user.lastLoginAt ? `last sign-in ${fmt.format(user.lastLoginAt)}` : "never signed in"}
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-2">
-          {!user.active && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs">Nonaktif</span>}
+          {!user.active && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs">Inactive</span>}
           <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${user.role === "admin" ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-700"}`}>
             {ROLE_LABELS[user.role]}
           </span>
@@ -54,20 +54,20 @@ export function UserRow({ user, isSelf }: { user: User; isSelf: boolean }) {
       {open && (
         <div className="flex flex-col gap-4 border-t border-neutral-100 p-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextInput label="Nama" value={v.name} max={60} error={errors.name} onChange={(name) => setV({ ...v, name })} />
+            <TextInput label="Name" value={v.name} max={60} error={errors.name} onChange={(name) => setV({ ...v, name })} />
             <Select label="Role" value={v.role} options={ROLES} onChange={(role) => setV({ ...v, role })} />
           </div>
-          {!isSelf && <Toggle label="Akun aktif" hint="User nonaktif langsung keluar dan tidak bisa login" checked={v.active} onChange={(active) => setV({ ...v, active })} />}
+          {!isSelf && <Toggle label="Active account" hint="Inactive users are signed out immediately and cannot sign in" checked={v.active} onChange={(active) => setV({ ...v, active })} />}
           <button
             type="button"
             disabled={pending}
             onClick={() => run(() => updateUser(user.id, v))}
             className="w-fit rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40"
           >
-            Simpan
+            Save
           </button>
           <div className="flex flex-col gap-2 border-t border-neutral-100 pt-4">
-            <PasswordInput label="Password baru" value={password} error={errors.password} hint="Minimal 10 karakter" onChange={setPassword} />
+            <PasswordInput label="New password" value={password} error={errors.password} hint="At least 10 characters" onChange={setPassword} />
             <button
               type="button"
               disabled={pending || !password}
@@ -91,12 +91,12 @@ export function CreateUserForm() {
   const notify = useToast();
 
   return (
-    <Section title="Tambah user">
+    <Section title="Add user">
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextInput label="Nama" value={v.name} max={60} error={errors.name} onChange={(name) => setV({ ...v, name })} />
+        <TextInput label="Name" value={v.name} max={60} error={errors.name} onChange={(name) => setV({ ...v, name })} />
         <TextInput label="Email" value={v.email} error={errors.email} onChange={(email) => setV({ ...v, email })} />
         <Select label="Role" value={v.role} options={ROLES} onChange={(role) => setV({ ...v, role })} />
-        <PasswordInput label="Password awal" value={v.password} error={errors.password} hint="Minimal 10 karakter. Minta user menggantinya di Akun saya." onChange={(password) => setV({ ...v, password })} />
+        <PasswordInput label="Initial password" value={v.password} error={errors.password} hint="At least 10 characters. Ask the user to change it in My Account." onChange={(password) => setV({ ...v, password })} />
       </div>
       <button
         type="button"
@@ -111,7 +111,7 @@ export function CreateUserForm() {
         }
         className="w-fit rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-40"
       >
-        {pending ? "Menyimpan…" : "Tambah user"}
+        {pending ? "Saving…" : "Add user"}
       </button>
     </Section>
   );

@@ -15,8 +15,8 @@ export function RestoreButton({ id, live }: { id: number; live: boolean }) {
       disabled={pending}
       onClick={() => {
         const text = live
-          ? "Ganti draft dengan versi live ini? Perubahan draft yang belum dipublish akan hilang."
-          : "Muat versi ini ke draft? Perubahan draft yang belum dipublish akan hilang.";
+          ? "Replace the draft with this live version? Unpublished draft changes will be lost."
+          : "Load this version into the draft? Unpublished draft changes will be lost.";
         if (!confirm(text)) return;
         start(async () => {
           const result = await restoreVersion(id);
@@ -26,7 +26,7 @@ export function RestoreButton({ id, live }: { id: number; live: boolean }) {
       }}
       className="shrink-0 rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50"
     >
-      {pending ? "Memulihkan…" : "Pulihkan ke draft"}
+      {pending ? "Restoring…" : "Restore to draft"}
     </button>
   );
 }

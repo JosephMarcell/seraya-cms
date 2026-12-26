@@ -80,7 +80,7 @@ export function PreviewPane() {
     <iframe
       ref={iframeRef}
       src={src}
-      title="Preview website (draft)"
+      title="Website preview (draft)"
       onLoad={() => setLoadedKey(frameKey)}
       className={`absolute top-0 origin-top-left border-0 bg-white ${waiting ? "opacity-0" : ""}`}
       style={{
@@ -96,11 +96,11 @@ export function PreviewPane() {
     <div className={`flex ${isIsolated ? "max-h-full" : "h-full"} min-h-0 flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-xs`}>
       <div className="flex items-center justify-between gap-2 border-b border-neutral-200 px-3 py-2">
         <span className="flex items-center gap-2 text-xs font-semibold tracking-wider text-neutral-500 uppercase">
-          Preview draft
-          {(loading || (waiting && !hidden)) && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" aria-label="Memuat" />}
+          Draft preview
+          {(loading || (waiting && !hidden)) && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" aria-label="Loading" />}
         </span>
         <div className="flex items-center gap-1">
-          <div className="inline-flex rounded-md border border-neutral-300 bg-neutral-100 p-0.5" role="group" aria-label="Ukuran layar">
+          <div className="inline-flex rounded-md border border-neutral-300 bg-neutral-100 p-0.5" role="group" aria-label="Screen size">
             {(["desktop", "mobile"] as const).map((d) => (
               <button
                 key={d}
@@ -113,10 +113,10 @@ export function PreviewPane() {
               </button>
             ))}
           </div>
-          <button type="button" onClick={refresh} className="rounded px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100" aria-label="Muat ulang preview">
+          <button type="button" onClick={refresh} className="rounded px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100" aria-label="Reload preview">
             ↻
           </button>
-          <a href={src} target="_blank" rel="noopener" className="rounded px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100" aria-label="Buka preview di tab baru">
+          <a href={src} target="_blank" rel="noopener" className="rounded px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100" aria-label="Open preview in new tab">
             ↗
           </a>
           {!sheetOpen && (
@@ -131,7 +131,7 @@ export function PreviewPane() {
             </button>
           )}
           {sheetOpen && (
-            <button type="button" onClick={() => setSheetOpen(false)} className="rounded px-2 py-1 text-sm text-neutral-600 hover:bg-neutral-100" aria-label="Tutup preview">
+            <button type="button" onClick={() => setSheetOpen(false)} className="rounded px-2 py-1 text-sm text-neutral-600 hover:bg-neutral-100" aria-label="Close preview">
               ✕
             </button>
           )}
@@ -158,8 +158,8 @@ export function PreviewPane() {
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-100 p-6 text-center">
             <p className="max-w-xs text-sm text-neutral-600">
               {isolated.id
-                ? "Section ini sedang disembunyikan di website. Aktifkan “Tampilkan di website” untuk melihat previewnya."
-                : "Belum ada section untuk ditampilkan."}
+                ? "This section is hidden on the website. Enable “Show on website” to preview it."
+                : "No sections to display yet."}
             </p>
           </div>
         )}
@@ -180,8 +180,8 @@ export function PreviewPane() {
             type="button"
             onClick={() => setMinimized(false)}
             className="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-white px-2.5 py-3 text-neutral-600 shadow-xs transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900"
-            aria-label="Tampilkan preview"
-            title="Tampilkan preview"
+            aria-label="Show preview"
+            title="Show preview"
           >
             <EyeIcon size={16} />
             <span className="text-[11px] font-semibold tracking-wider uppercase [writing-mode:vertical-rl]">

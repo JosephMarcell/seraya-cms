@@ -7,15 +7,15 @@ import { Field, inputClass, Section, Select } from "../fields";
 import { AutosaveBar, useSettingsDraft } from "./useSettingsDraft";
 
 const TOKENS: { key: ThemeToken; label: string; hint: string }[] = [
-  { key: "primary", label: "Primary", hint: "Aksen utama: hover link, badge, tombol newsletter" },
-  { key: "primaryHover", label: "Primary hover", hint: "Primary saat di-hover (lebih gelap)" },
-  { key: "secondary", label: "Secondary", hint: "Background hero, section Weaver, teks stok" },
-  { key: "accent", label: "Accent", hint: "Focus ring dan highlight seleksi teks" },
-  { key: "canvas", label: "Background", hint: "Warna dasar halaman" },
-  { key: "surface", label: "Surface", hint: "Placeholder gambar, hover tombol ikon" },
-  { key: "line", label: "Garis", hint: "Border dan divider" },
-  { key: "ink", label: "Teks utama", hint: "Judul, body, tombol gelap, footer" },
-  { key: "muted", label: "Teks sekunder", hint: "Breadcrumb, keterangan" },
+  { key: "primary", label: "Primary", hint: "Main accent: link hover, badges, newsletter button" },
+  { key: "primaryHover", label: "Primary hover", hint: "Primary on hover (darker shade)" },
+  { key: "secondary", label: "Secondary", hint: "Hero background, Weaver section, stock note" },
+  { key: "accent", label: "Accent", hint: "Focus ring and text selection highlight" },
+  { key: "canvas", label: "Background", hint: "Base page background color" },
+  { key: "surface", label: "Surface", hint: "Image placeholders, icon button hover" },
+  { key: "line", label: "Border", hint: "Borders and dividers" },
+  { key: "ink", label: "Primary text", hint: "Headings, body copy, dark buttons, footer" },
+  { key: "muted", label: "Secondary text", hint: "Breadcrumbs, captions" },
 ];
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -29,7 +29,7 @@ export function ThemeForm({ initial, live }: { initial: ThemeSettings; live: The
 
   return (
     <div className="flex flex-col gap-6">
-      <Section title="Warna" description="Perubahan langsung terlihat di preview. Kombinasi dengan kontras kurang dari WCAG AA tidak disimpan.">
+      <Section title="Colors" description="Changes appear immediately in the preview. Combinations below WCAG AA contrast are not saved.">
         <div className="grid gap-4 sm:grid-cols-2">
           {TOKENS.map((t) => (
             <Field key={t.key} label={t.label} hint={t.hint} error={err(t.key)} htmlFor={`c-${t.key}`}>
@@ -52,9 +52,9 @@ export function ThemeForm({ initial, live }: { initial: ThemeSettings; live: The
               </div>
               {t.key === "primaryHover" && hoverStale && (
                 <p className="text-xs text-amber-700">
-                  Primary sudah diganti, tapi hover masih warna lama.{" "}
+                  Primary changed, but hover is still using the previous color.{" "}
                   <button type="button" className="font-medium underline" onClick={() => update((d) => void (d.primaryHover = shade(d.primary, -0.18)))}>
-                    Hitung dari primary
+                    Derive from primary
                   </button>
                 </p>
               )}
@@ -62,12 +62,12 @@ export function ThemeForm({ initial, live }: { initial: ThemeSettings; live: The
           ))}
         </div>
         <Select
-          label="Font judul"
+          label="Display font"
           value={v.displayFont}
           options={[
             { value: "fraunces", label: "Fraunces (serif, default)" },
-            { value: "cormorant", label: "Cormorant Garamond (serif klasik)" },
-            { value: "geist", label: "Geist (sans-serif modern)" },
+            { value: "cormorant", label: "Cormorant Garamond (classic serif)" },
+            { value: "geist", label: "Geist (modern sans-serif)" },
           ]}
           onChange={(x) => update((d) => void (d.displayFont = x))}
         />
@@ -76,11 +76,11 @@ export function ThemeForm({ initial, live }: { initial: ThemeSettings; live: The
           onClick={() => e.setValue(structuredClone(DEFAULT_THEME))}
           className="w-fit text-sm text-neutral-600 underline underline-offset-4 hover:text-neutral-900"
         >
-          Reset ke warna default brand
+          Reset to brand default colors
         </button>
       </Section>
 
-      <Section title="Cek kontras" description="Minimal 4.5:1 agar teks terbaca (WCAG AA).">
+      <Section title="Contrast check" description="At least 4.5:1 for readable text (WCAG AA).">
         <ul className="flex flex-col gap-2">
           {CONTRAST_RULES.map((r) => {
             const fg = r.fg === "white" ? "#ffffff" : v[r.fg];

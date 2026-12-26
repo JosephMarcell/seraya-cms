@@ -49,10 +49,10 @@ export function arrayMove<T>(list: T[], from: number, to: number): T[] {
 }
 
 const announcements: Announcements = {
-  onDragStart: ({ active }) => `Mengangkat item ${active.id}.`,
-  onDragOver: ({ active, over }) => (over ? `Item ${active.id} di atas posisi ${over.id}.` : `Item ${active.id} di luar daftar.`),
-  onDragEnd: ({ active, over }) => (over ? `Item ${active.id} dipindah.` : `Item ${active.id} dijatuhkan.`),
-  onDragCancel: ({ active }) => `Batal memindah item ${active.id}.`,
+  onDragStart: ({ active }) => `Picked up item ${active.id}.`,
+  onDragOver: ({ active, over }) => (over ? `Item ${active.id} is over position ${over.id}.` : `Item ${active.id} is outside the list.`),
+  onDragEnd: ({ active, over }) => (over ? `Item ${active.id} was moved.` : `Item ${active.id} was dropped.`),
+  onDragCancel: ({ active }) => `Cancelled moving item ${active.id}.`,
 };
 
 export function SortableList({
@@ -81,7 +81,7 @@ export function SortableList({
       onDragEnd={onDragEnd}
       accessibility={{
         announcements,
-        screenReaderInstructions: { draggable: "Tekan Spasi untuk mengangkat, panah untuk memindah, Spasi lagi untuk menaruh, Escape untuk batal." },
+        screenReaderInstructions: { draggable: "Press Space to pick up, arrow keys to move, Space again to drop, Escape to cancel." },
       }}
     >
       <SortableContext items={keys} strategy={verticalListSortingStrategy}>
@@ -110,7 +110,7 @@ export function SortableItem({
       ref={setActivatorNodeRef}
       {...attributes}
       {...listeners}
-      aria-label={`Seret untuk memindah ${label}`}
+      aria-label={`Drag to reorder ${label}`}
       className="inline-flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-neutral-400 hover:bg-neutral-200 hover:text-neutral-800 active:cursor-grabbing"
     >
       ⠿

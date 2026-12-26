@@ -9,36 +9,36 @@ type NavLink = { href: string; label: string; permission?: Permission };
 
 const GROUPS: { title: string; links: NavLink[] }[] = [
   {
-    title: "Halaman",
+    title: "Pages",
     links: [
       { href: "/admin/settings/home", label: "Home" },
-      { href: "/admin/settings/product", label: "Halaman produk" },
-      { href: "/admin/settings/shop", label: "Halaman shop" },
+      { href: "/admin/settings/product", label: "Product page" },
+      { href: "/admin/settings/shop", label: "Shop page" },
     ],
   },
   {
     title: "Global",
     links: [
-      { href: "/admin/settings/theme", label: "Tema & warna" },
-      { href: "/admin/settings/header", label: "Header & navigasi" },
+      { href: "/admin/settings/theme", label: "Theme & colors" },
+      { href: "/admin/settings/header", label: "Header & navigation" },
       { href: "/admin/settings/footer", label: "Footer" },
-      { href: "/admin/settings/policies", label: "Kebijakan" },
+      { href: "/admin/settings/policies", label: "Policies" },
       { href: "/admin/settings/brand", label: "Brand & SEO" },
-      { href: "/admin/history", label: "Riwayat versi" },
+      { href: "/admin/history", label: "Version history" },
     ],
   },
   {
-    title: "Katalog",
+    title: "Catalogue",
     links: [
-      { href: "/admin/products", label: "Produk" },
+      { href: "/admin/products", label: "Products" },
     ],
   },
   {
-    title: "Tim",
+    title: "Team",
     links: [
-      { href: "/admin/users", label: "User", permission: "users.manage" },
-      { href: "/admin/activity", label: "Aktivitas", permission: "audit.view" },
-      { href: "/admin/account", label: "Akun saya" },
+      { href: "/admin/users", label: "Users", permission: "users.manage" },
+      { href: "/admin/activity", label: "Activity", permission: "audit.view" },
+      { href: "/admin/account", label: "My account" },
     ],
   },
 ];

@@ -102,7 +102,7 @@ export const products = pgTable(
     categoryId: text()
       .notNull()
       .references(() => categories.id, { onUpdate: "cascade", onDelete: "restrict" }),
-    /** Whole rupiah. */
+    /** Whole USD. */
     price: integer().notNull(),
     compareAtPrice: integer(),
     colorway: text().notNull().default(""),

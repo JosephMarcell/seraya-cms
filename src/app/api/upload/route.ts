@@ -32,21 +32,21 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
-      return NextResponse.json({ error: "Upload belum dikonfigurasi (BLOB_READ_WRITE_TOKEN kosong)." }, { status: 503 });
+      return NextResponse.json({ error: "Uploads are not configured (BLOB_READ_WRITE_TOKEN is empty)." }, { status: 503 });
     }
     const form = await request.formData();
     const file = form.get("file");
     if (!(file instanceof File)) {
-      return NextResponse.json({ error: "File tidak ditemukan." }, { status: 400 });
+      return NextResponse.json({ error: "File not found." }, { status: 400 });
     }
     if (!ALLOWED_TYPES.has(file.type)) {
-      return NextResponse.json({ error: "Format gambar harus JPG, PNG, WebP, atau AVIF." }, { status: 400 });
+      return NextResponse.json({ error: "Image format must be JPG, PNG, WebP, or AVIF." }, { status: 400 });
     }
     if (file.size <= 0) {
-      return NextResponse.json({ error: "File gambar kosong." }, { status: 400 });
+      return NextResponse.json({ error: "Image file is empty." }, { status: 400 });
     }
     if (file.size > MAX_BYTES) {
-      return NextResponse.json({ error: "Ukuran gambar maksimal 8 MB." }, { status: 400 });
+      return NextResponse.json({ error: "Maximum image size is 8 MB." }, { status: 400 });
     }
 
     const base =
@@ -65,7 +65,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return NextResponse.json({ error: "Upload belum dikonfigurasi (BLOB_READ_WRITE_TOKEN kosong)." }, { status: 503 });
+    return NextResponse.json({ error: "Uploads are not configured (BLOB_READ_WRITE_TOKEN is empty)." }, { status: 503 });
   }
   const body = (await request.json()) as HandleUploadBody;
   try {
@@ -84,7 +84,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     });
     return NextResponse.json(result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Upload gagal";
+    const message = error instanceof Error ? error.message : "Upload failed";
     return NextResponse.json({ error: message }, { status: message === "Unauthorized" ? 401 : 400 });
   }
 }
