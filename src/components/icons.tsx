@@ -91,3 +91,10 @@ export const MinusIcon = (p: IconProps) => (
     <path d="M5 12h14" />
   </Svg>
 );
+
+export const EyeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5-9.5-6.5-9.5-6.5Z" />
+    <circle cx="12" cy="12" r="2.5" />
+  </Svg>
+);

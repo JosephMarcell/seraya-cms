@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { EyeIcon, MinusIcon } from "@/components/icons";
 import { usePreview } from "./PreviewContext";
 
 const DESKTOP_WIDTH = 1440;
@@ -15,6 +16,20 @@ const subscribeResize = (onStoreChange: () => void) => {
 const getMaxBoxHeight = () => Math.max(240, window.innerHeight - 160);
 const getServerMaxBoxHeight = () => 720;
 
+export function PreviewGrid({ children }: { children: React.ReactNode }) {
+  const minimized = usePreview()?.minimized ?? false;
+  return (
+    <div
+      className={`grid items-start gap-6 ${
+        minimized ? "xl:grid-cols-[minmax(0,1fr)_auto]" : "xl:grid-cols-[minmax(0,1fr)_minmax(420px,0.9fr)]"
+      }`}
+    >
+      <div className="min-w-0">{children}</div>
+      <PreviewPane />
+    </div>
+  );
+}
+
 /**
  * Live preview of the storefront with the saved draft (/preview iframe).
  * Desktop renders at 1440px and is scaled to fit; mobile renders at 390px.
@@ -24,6 +39,7 @@ export function PreviewPane() {
   const preview = usePreview();
   // Read plain values up front: the API object also carries the iframe ref.
   const sheetOpen = preview?.sheetOpen ?? false;
+  const minimized = preview?.minimized ?? false;
   const isIsolated = (preview?.isolated ?? null) !== null;
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [boxWidth, setBoxWidth] = useState(0);
@@ -45,12 +61,11 @@ export function PreviewPane() {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [sheetOpen, isIsolated]);
+  }, [sheetOpen, isIsolated, minimized]);
 
   if (!preview) return null;
-  const { path, iframeRef, refresh, isolated, ready, contentHeight, setSheetOpen } = preview;
+  const { path, frameKey, iframeRef, refresh, isolated, ready, contentHeight, setSheetOpen, setMinimized } = preview;
   const src = path === "/" ? "/preview" : `/preview${path}`;
-  const frameKey = `${src}:${sheetOpen}`;
   const loading = loadedKey !== frameKey;
   const hidden = isolated !== null && !isolated.enabled;
   const waiting = isolated !== null && !ready;
@@ -104,6 +119,17 @@ export function PreviewPane() {
           <a href={src} target="_blank" rel="noopener" className="rounded px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100" aria-label="Buka preview di tab baru">
             ↗
           </a>
+          {!sheetOpen && (
+            <button
+              type="button"
+              onClick={() => setMinimized(true)}
+              className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+              aria-label="Minimize preview"
+              title="Minimize preview"
+            >
+              <MinusIcon size={14} />
+            </button>
+          )}
           {sheetOpen && (
             <button type="button" onClick={() => setSheetOpen(false)} className="rounded px-2 py-1 text-sm text-neutral-600 hover:bg-neutral-100" aria-label="Tutup preview">
               ✕
@@ -143,7 +169,27 @@ export function PreviewPane() {
 
   return (
     <>
-      <div className={`sticky top-20 hidden ${isIsolated ? "max-h-[calc(100vh-6.5rem)]" : "h-[calc(100vh-6.5rem)]"} xl:block`}>{!sheetOpen && frame}</div>
+      {!minimized && (
+        <div className={`sticky top-20 hidden ${isIsolated ? "max-h-[calc(100vh-6.5rem)]" : "h-[calc(100vh-6.5rem)]"} xl:block`}>
+          {!sheetOpen && frame}
+        </div>
+      )}
+      {minimized && !sheetOpen && (
+        <div className="sticky top-20 hidden xl:block">
+          <button
+            type="button"
+            onClick={() => setMinimized(false)}
+            className="flex flex-col items-center gap-2 rounded-lg border border-neutral-200 bg-white px-2.5 py-3 text-neutral-600 shadow-xs transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900"
+            aria-label="Tampilkan preview"
+            title="Tampilkan preview"
+          >
+            <EyeIcon size={16} />
+            <span className="text-[11px] font-semibold tracking-wider uppercase [writing-mode:vertical-rl]">
+              Preview
+            </span>
+          </button>
+        </div>
+      )}
       {sheetOpen ? (
         <div className="fixed inset-0 z-40 flex flex-col bg-neutral-900/40 p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Preview">
           {frame}
@@ -152,9 +198,10 @@ export function PreviewPane() {
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="fixed right-4 bottom-20 z-30 rounded-full bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg xl:hidden"
+          className="fixed right-4 bottom-20 z-30 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg hover:bg-neutral-700 xl:hidden"
         >
-          👁 Preview
+          <EyeIcon size={16} />
+          Preview
         </button>
       )}
     </>
