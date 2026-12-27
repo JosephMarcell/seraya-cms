@@ -19,12 +19,14 @@ export function SmartImage({
   sizes,
   className = "",
   preload = false,
+  loading,
 }: {
   image: Img;
   mobile?: MobileImg;
   sizes: string;
   className?: string;
   preload?: boolean;
+  loading?: "eager" | "lazy";
 }) {
   if (!mobile) {
     return (
@@ -34,6 +36,7 @@ export function SmartImage({
         fill
         sizes={sizes}
         preload={preload}
+        loading={preload ? undefined : loading}
         fetchPriority={preload ? "high" : undefined}
         className={`object-cover ${className}`}
         style={{ objectPosition: objectPosition(image.focalPoint) }}
@@ -58,7 +61,7 @@ export function SmartImage({
       <img
         {...rest}
         alt={image.alt}
-        loading={preload ? "eager" : "lazy"}
+        loading={preload ? "eager" : (loading ?? "lazy")}
         fetchPriority={preload ? "high" : undefined}
         style={{ ...style, ...vars }}
         className={`object-cover [object-position:var(--fp-m)] md:[object-position:var(--fp-d)] ${className}`}

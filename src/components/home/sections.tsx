@@ -98,14 +98,15 @@ export async function Categories({ block }: { block: BlockOf<"categories"> }) {
       <SmartImage
         image={category.image}
         sizes="(min-width: 768px) 25vw, 50vw"
-        className="transition-transform duration-600 ease-out motion-safe:group-hover:scale-[1.04]"
+        loading={block.variant === "carousel" ? "eager" : undefined}
+        className="transition-transform duration-600 ease-out motion-safe:lg:group-hover:scale-[1.04]"
       />
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/80 via-ink/35 to-transparent" />
       <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between lg:right-6 lg:bottom-6 lg:left-6">
         <h2 className="text-small font-medium tracking-wide text-white">{category.label}</h2>
         <ArrowRightIcon
           size={18}
-          className="text-white opacity-0 transition-all duration-150 -translate-x-2 group-hover:translate-x-0 group-hover:opacity-100"
+          className="text-white opacity-0 transition-all duration-150 -translate-x-2 lg:group-hover:translate-x-0 lg:group-hover:opacity-100"
         />
       </div>
     </Link>
