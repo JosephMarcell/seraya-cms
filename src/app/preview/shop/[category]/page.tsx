@@ -4,7 +4,7 @@ import { ProductShowcase, ProductShowcaseSkeleton } from "@/components/product/P
 import { getShopView } from "@/lib/products/queries";
 import { getAdminSettings } from "@/lib/settings/admin";
 
-export default function PreviewShopPage({ params }: { params: Promise<{ category: string }> }) {
+export default function PreviewShopPage({ params }: PageProps<"/preview/shop/[category]">) {
   return (
     <Suspense fallback={<ProductShowcaseSkeleton />}>
       <PreviewShop params={params} />
@@ -12,9 +12,9 @@ export default function PreviewShopPage({ params }: { params: Promise<{ category
   );
 }
 
-async function PreviewShop({ params }: { params: Promise<{ category: string }> }) {
+async function PreviewShop({ params }: Pick<PageProps<"/preview/shop/[category]">, "params">) {
   const [{ category: slug }, { working }] = await Promise.all([params, getAdminSettings()]);
   const view = await getShopView(slug, working);
   if (!view) notFound();
-  return <ProductShowcase view={view} slug={slug} overline={working.pages.shop.overline} />;
+  return <ProductShowcase view={view} slug={slug} overline={working.pages.shop.overline} hrefPrefix="/preview" />;
 }

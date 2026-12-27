@@ -274,7 +274,7 @@ export function LinkInput({
       <TextInput
         label={`${label} · URL`}
         value={value.href}
-        placeholder="/shop/tote or #section"
+        placeholder="/shop/totebag or #section"
         hint={hrefOptional ? "Leave empty if the page does not exist yet" : undefined}
         error={errors?.href}
         onChange={(v) => onChange({ ...value, href: v })}

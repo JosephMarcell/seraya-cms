@@ -10,17 +10,20 @@ export function ProductCard({
   product,
   stacked = false,
   sizes = PRODUCT_CARD_SIZES,
+  hrefPrefix = "",
 }: {
   product: Product;
   /** Stack name above price below md, for narrow grid columns. */
   stacked?: boolean;
   sizes?: string;
+  hrefPrefix?: string;
 }) {
   const [main, hover] = product.images;
+  const href = `${hrefPrefix}/products/${product.slug}`;
   return (
     <article className="group flex flex-col">
       <Link
-        href={`/products/${product.slug}`}
+        href={href}
         className="relative block aspect-[4/5] w-full overflow-hidden bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Image
@@ -45,7 +48,7 @@ export function ProductCard({
       </Link>
       <div className={`mt-3 flex justify-between gap-2 ${stacked ? "flex-col gap-0.5 md:flex-row md:items-baseline md:gap-2" : "items-baseline"}`}>
         <h3 className="truncate text-body-mobile font-medium text-ink lg:text-body">
-          <Link href={`/products/${product.slug}`} className="hover:text-primary">
+          <Link href={href} className="hover:text-primary">
             {product.name}
           </Link>
         </h3>

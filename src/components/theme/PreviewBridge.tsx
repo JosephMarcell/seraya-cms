@@ -13,7 +13,53 @@ export function PreviewBridge() {
   const styleRef = useRef<HTMLStyleElement | null>(null);
 
   useEffect(() => {
-    if (window.self === window.top) return; // opened in a normal tab
+    if (window.self === window.top) {
+      // Opened in a standalone tab: keep internal storefront links inside /preview.
+      const onStandaloneClick = (event: MouseEvent) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+        const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+        if (!anchor || anchor.hasAttribute("data-preview-escape") || anchor.hasAttribute("download")) return;
+        if (anchor.target && anchor.target !== "_self") return;
+
+        const rawHref = anchor.getAttribute("href");
+        if (!rawHref || rawHref.startsWith("#")) return;
+
+        let url: URL;
+        try {
+          url = new URL(anchor.href);
+        } catch {
+          return;
+        }
+        if (url.origin !== window.location.origin) return;
+        const { pathname, search, hash } = url;
+        if (
+          pathname === "/preview" ||
+          pathname.startsWith("/preview/") ||
+          pathname === "/admin" ||
+          pathname.startsWith("/admin/") ||
+          pathname === "/api" ||
+          pathname.startsWith("/api/")
+        ) {
+          return;
+        }
+
+        event.preventDefault();
+        const nextPath = pathname === "/" ? "/preview" : `/preview${pathname}`;
+        router.push(`${nextPath}${search}${hash}`);
+      };
+
+      document.addEventListener("click", onStandaloneClick, true);
+      return () => document.removeEventListener("click", onStandaloneClick, true);
+    }
     const root = document.documentElement;
     root.dataset.embedded = "true";
 
