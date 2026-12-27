@@ -194,7 +194,10 @@ export const newArrivalsBlockSchema = envelope("newArrivals", ["carousel", "grid
     title: required(40),
     viewAll: z.object({ enabled: z.boolean(), label: required(24), href }),
     source: z.enum(["flagged", "latest", "manual"]),
-    productSlugs: z.array(z.string()).max(12),
+    productSlugs: z
+      .array(z.string())
+      .max(12)
+      .refine((slugs) => new Set(slugs).size === slugs.length, "Duplicate product"),
     maxItems: z.number().int().min(2).max(12),
   }),
   style: z.object({ headerAlign: z.enum(["left", "center"]) }),

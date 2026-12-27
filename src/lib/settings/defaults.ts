@@ -53,7 +53,7 @@ export const DEFAULT_BLOCKS: { [T in BlockType]: BlockOf<T> } = {
     variant: "carousel",
     content: {
       title: "Discover New Arrivals",
-      viewAll: { enabled: true, label: "View all", href: "#new-arrivals" },
+      viewAll: { enabled: true, label: "View all", href: "/shop" },
       source: "flagged",
       productSlugs: [],
       maxItems: 4,
@@ -148,7 +148,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     theme: DEFAULT_THEME,
     header: {
       navLinks: [
-        { label: "Shop", href: "/#new-arrivals" },
+        { label: "Shop", href: "/shop" },
         { label: "Small Bags", href: "/shop/small-bags" },
         { label: "Large Bags", href: "/shop/large-bags" },
         { label: "Our Weavers", href: "/#weavers" },
@@ -165,7 +165,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
         {
           title: "Shop",
           links: [
-            { label: "New Arrivals", href: "/#new-arrivals" },
+            { label: "New Arrivals", href: "/shop" },
             { label: "Small Bags", href: "/shop/small-bags" },
             { label: "Large Bags", href: "/shop/large-bags" },
           ],

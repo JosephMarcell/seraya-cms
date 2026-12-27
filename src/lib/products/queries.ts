@@ -3,6 +3,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/db";
 import type { ProductRow } from "@/db/schema";
+import { defaultBlock } from "@/lib/settings/defaults";
 import { getSettings } from "@/lib/settings/queries";
 import type { BlockOf, SiteSettings } from "@/lib/settings/schema";
 import type { Category, Product, ShopView } from "./types";
@@ -73,18 +74,54 @@ export async function getCategory(id: string): Promise<Category | undefined> {
   return (await getCategories()).find((c) => c.id === id);
 }
 
-/** Products for the home "New Arrivals" block, per its `source` setting. */
-export async function getNewArrivals(content: BlockOf<"newArrivals">["content"]): Promise<Product[]> {
-  const all = await getActiveProducts();
+/**
+ * Products for the home "New Arrivals" block, per its `source` setting.
+ * The block shows `maxItems`; /shop passes `Infinity` for the full list.
+ */
+export async function getNewArrivals(
+  content: BlockOf<"newArrivals">["content"],
+  limit: number = content.maxItems,
+): Promise<Product[]> {
   if (content.source === "manual") {
-    const bySlug = new Map(all.map((p) => [p.slug, p]));
-    return content.productSlugs.flatMap((s) => bySlug.get(s) ?? []).slice(0, content.maxItems);
+    const bySlug = new Map((await getActiveProducts()).map((p) => [p.slug, p]));
+    const slugs = Array.from(new Set(content.productSlugs));
+    return slugs.flatMap((s) => bySlug.get(s) ?? []).slice(0, limit);
   }
-  if (content.source === "latest") {
-    return latestProducts(content.maxItems);
-  }
-  return (await flaggedProducts()).slice(0, content.maxItems);
+  const products = content.source === "latest" ? await latestProducts() : await flaggedProducts();
+  return products.slice(0, limit);
 }
+
+/**
+ * The /shop page: every active product, new arrivals first (per the home block's
+ * source setting), then the rest of the catalogue. Pass draft settings from /preview.
+ */
+export async function getShopAllView(settings?: SiteSettings): Promise<ShopView> {
+  const resolved = settings ?? (await getSettings());
+  const block = resolved.pages.home.sections.find((b): b is BlockOf<"newArrivals"> => b.type === "newArrivals");
+  const content = block?.content ?? defaultBlock("newArrivals").content;
+
+  if (content.source === "latest") {
+    const [products, categories] = await Promise.all([latestProducts(), getCategories()]);
+    return {
+      label: "All Products",
+      products,
+      tabs: [ALL_TAB, ...categories.map((c) => ({ label: c.label, slug: c.slug }))],
+      tabsLabel: resolved.pages.shop.categoriesTabLabel,
+    };
+  }
+
+  const [fresh, all, categories] = await Promise.all([getNewArrivals(content, Infinity), getActiveProducts(), getCategories()]);
+  const freshSlugs = new Set(fresh.map((p) => p.slug));
+  return {
+    label: "All Products",
+    products: [...fresh, ...all.filter((p) => !freshSlugs.has(p.slug))],
+    tabs: [ALL_TAB, ...categories.map((c) => ({ label: c.label, slug: c.slug }))],
+    tabsLabel: resolved.pages.shop.categoriesTabLabel,
+  };
+}
+
+/** "All" tab in the category switcher; its empty slug links to /shop. */
+const ALL_TAB = { label: "All", slug: "" };
 
 async function flaggedProducts(): Promise<Product[]> {
   "use cache";
@@ -98,7 +135,7 @@ async function flaggedProducts(): Promise<Product[]> {
   return rows.map(toProduct);
 }
 
-async function latestProducts(limit: number): Promise<Product[]> {
+async function latestProducts(): Promise<Product[]> {
   "use cache";
   cacheTag(PRODUCTS_TAG);
   cacheLife("max");
@@ -106,8 +143,7 @@ async function latestProducts(limit: number): Promise<Product[]> {
     .select()
     .from(schema.products)
     .where(eq(schema.products.status, "active"))
-    .orderBy(desc(schema.products.createdAt))
-    .limit(limit);
+    .orderBy(desc(schema.products.createdAt), ...byCatalogueOrder);
   return rows.map(toProduct);
 }
 
@@ -139,7 +175,7 @@ export async function getShopView(slug: string, settings?: SiteSettings): Promis
     return {
       label: category.label,
       products: products.filter((p) => p.category === category.id),
-      tabs: categories.map((c) => ({ label: c.label, slug: c.slug })),
+      tabs: [ALL_TAB, ...categories.map((c) => ({ label: c.label, slug: c.slug }))],
       tabsLabel: shop.categoriesTabLabel,
     };
   }
@@ -148,7 +184,7 @@ export async function getShopView(slug: string, settings?: SiteSettings): Promis
     return {
       label: collection.label,
       products: products.filter((p) => collection.categoryIds.includes(p.category)),
-      tabs: shop.collections.map((c) => ({ label: c.label, slug: c.slug })),
+      tabs: [ALL_TAB, ...shop.collections.map((c) => ({ label: c.label, slug: c.slug }))],
       tabsLabel: shop.collectionsTabLabel,
     };
   }

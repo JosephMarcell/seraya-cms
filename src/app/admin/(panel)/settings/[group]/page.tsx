@@ -8,7 +8,7 @@ import { can } from "@/lib/auth/permissions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listCategoriesForAdmin, listProductsForAdmin } from "@/lib/products/admin";
 import { getAdminSettings } from "@/lib/settings/admin";
-import { isSettingsGroup, settingsGroups, type SettingsGroup, type SiteSettings } from "@/lib/settings/schema";
+import { isSettingsGroup, settingsGroups, type SettingsGroup } from "@/lib/settings/schema";
 
 export async function generateMetadata({ params }: PageProps<"/admin/settings/[group]">) {
   const { group } = await params;
@@ -16,15 +16,13 @@ export async function generateMetadata({ params }: PageProps<"/admin/settings/[g
 }
 
 /** The storefront page that best shows the group being edited. */
-function previewPath(group: SettingsGroup, s: SiteSettings, productSlug: string | undefined, categorySlug: string | undefined): string {
+function previewPath(group: SettingsGroup, productSlug: string | undefined): string {
   switch (group) {
     case "product":
     case "policies":
       return productSlug ? `/products/${productSlug}` : "/";
-    case "shop": {
-      const slug = s.pages.shop.collections[0]?.slug ?? categorySlug;
-      return slug ? `/shop/${slug}` : "/";
-    }
+    case "shop":
+      return "/shop";
     default:
       return "/";
   }
@@ -93,7 +91,7 @@ export default async function SettingsPage({ params }: PageProps<"/admin/setting
   }
 
   return (
-    <PreviewProvider path={previewPath(group, s, firstActive?.slug, categories[0]?.slug)}>
+    <PreviewProvider path={previewPath(group, firstActive?.slug)}>
       <div className="mx-auto max-w-[1600px]">
         <h1 className="mb-6 text-xl font-semibold">{settingsGroups[group].label}</h1>
         <PreviewGrid>{form}</PreviewGrid>
