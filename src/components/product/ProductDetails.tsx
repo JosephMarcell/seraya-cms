@@ -80,45 +80,52 @@ export async function ProductDetails({ slug, settings }: { slug: string; setting
           </nav>
         )}
 
-        <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
+        <div className="relative lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
           <div className="lg:col-span-7">
-            <ProductGallery images={product.images} />
+            <ProductGallery images={product.images} headerSticky={settings.global.header.sticky} />
           </div>
 
-          <div className="flex flex-col gap-6 px-4 py-6 lg:sticky lg:top-[104px] lg:col-span-5 lg:px-0 lg:py-0 lg:pl-6">
-            <div className="flex flex-col gap-2">
-              <h1 className="font-display text-h1-mobile text-ink lg:text-h1">{product.name}</h1>
-              <span className="text-body font-medium text-ink tabular-nums">{formatPrice(product.price)}</span>
-              {product.weaver ? (
-                <Link
-                  href="/#weavers"
-                  className="w-fit text-small-mobile text-muted underline underline-offset-4 hover:text-primary lg:text-small"
-                >
-                  {creditLine(product)}
-                </Link>
-              ) : (
-                <span className="text-small-mobile text-muted lg:text-small">{creditLine(product)}</span>
-              )}
+          <div className="contents lg:sticky lg:top-[104px] lg:col-span-5 lg:flex lg:flex-col lg:gap-6 lg:pl-6">
+            <div
+              data-pdp-sticky-buy=""
+              className="sticky bottom-0 z-20 flex flex-col gap-3 border-t border-line bg-canvas/95 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-10px_28px_rgb(28_26_23/0.10)] backdrop-blur-md lg:static lg:gap-6 lg:border-t-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none"
+            >
+              <div className="flex flex-col gap-1 lg:gap-2">
+                <h1 className="font-display text-h1-mobile text-ink lg:text-h1">{product.name}</h1>
+                <span className="text-body font-medium text-ink tabular-nums">{formatPrice(product.price)}</span>
+                {product.weaver ? (
+                  <Link
+                    href="/#weavers"
+                    className="w-fit text-small-mobile text-muted underline underline-offset-4 hover:text-primary lg:text-small"
+                  >
+                    {creditLine(product)}
+                  </Link>
+                ) : (
+                  <span className="text-small-mobile text-muted lg:text-small">{creditLine(product)}</span>
+                )}
+              </div>
+
+              {page.showSummary && <p className="hidden text-body text-pretty text-muted lg:block">{product.summary}</p>}
+
+              <PurchasePanel name={product.name} label={page.addToBagLabel} stockNote={page.stockNote} />
             </div>
 
-            {page.showSummary && <p className="hidden text-body text-pretty text-muted lg:block">{product.summary}</p>}
-
-            <PurchasePanel name={product.name} label={page.addToBagLabel} stockNote={page.stockNote} />
-
             {accordions.length > 0 && (
-              <div className="divide-y divide-line border-y border-line">
-                {accordions.map((item, i) => (
-                  <details key={item.title} open={i === 0} className="group">
-                    <summary className="flex min-h-11 cursor-pointer items-center justify-between py-4 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                      <span className="text-h3-mobile font-medium text-ink lg:text-h3">{item.title}</span>
-                      <PlusIcon
-                        size={20}
-                        className="text-ink transition-transform duration-250 ease-out group-open:rotate-45"
-                      />
-                    </summary>
-                    <RichText text={item.body} className="pb-4 text-body-mobile text-pretty text-muted lg:text-body" />
-                  </details>
-                ))}
+              <div className="relative z-10 bg-canvas px-4 pt-2 pb-6 lg:z-auto lg:bg-transparent lg:p-0">
+                <div className="divide-y divide-line border-y border-line">
+                  {accordions.map((item, i) => (
+                    <details key={item.title} open={i === 0} className="group">
+                      <summary className="flex min-h-11 cursor-pointer items-center justify-between py-4 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                        <span className="text-h3-mobile font-medium text-ink lg:text-h3">{item.title}</span>
+                        <PlusIcon
+                          size={20}
+                          className="text-ink transition-transform duration-250 ease-out group-open:rotate-45"
+                        />
+                      </summary>
+                      <RichText text={item.body} className="pb-4 text-body-mobile text-pretty text-muted lg:text-body" />
+                    </details>
+                  ))}
+                </div>
               </div>
             )}
           </div>
