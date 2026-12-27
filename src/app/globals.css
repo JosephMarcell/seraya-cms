@@ -127,6 +127,14 @@ html[data-embedded] .draft-banner {
   display: none;
 }
 
+/* Keep the mobile bag toast clear of the PDP sticky buy panel. */
+@media (width < 64rem) {
+  body:has([data-pdp-sticky-buy]) [data-cart-toast] {
+    top: 4.25rem;
+    bottom: auto;
+  }
+}
+
 /* Transparent header over a full-bleed hero (Master Setting › Header). The hero
    slides up under the header; the header turns solid once the page scrolls. */
 body:has(header[data-overlay]) [data-hero-overlay] {

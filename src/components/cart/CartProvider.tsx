@@ -32,6 +32,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       <div
         role="status"
         aria-live="polite"
+        data-cart-toast=""
         className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center lg:inset-x-auto lg:top-[88px] lg:right-12 lg:bottom-auto"
       >
         {toast && (

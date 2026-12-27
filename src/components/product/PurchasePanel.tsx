@@ -14,9 +14,9 @@ export function PurchasePanel({ name, label, stockNote }: { name: string; label:
     "flex h-full w-11 items-center justify-center text-ink transition-colors duration-150 hover:bg-surface disabled:opacity-40 disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent lg:w-10";
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-4">
-        <div className="inline-flex h-11 items-center self-start rounded-md border border-line bg-canvas">
+    <div className="flex flex-col gap-1.5 lg:gap-2">
+      <div className="flex flex-row items-center gap-3 lg:gap-4">
+        <div className="inline-flex h-11 shrink-0 items-center rounded-md border border-line bg-canvas">
           <button type="button" aria-label="Decrease quantity" disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))} className={stepper}>
             <MinusIcon size={16} />
           </button>
@@ -31,7 +31,7 @@ export function PurchasePanel({ name, label, stockNote }: { name: string; label:
         <button
           type="button"
           onClick={() => add(name, qty)}
-          className="h-[52px] w-full rounded-md bg-ink px-5 text-body font-medium text-white transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 lg:h-11 lg:flex-1"
+          className="h-11 flex-1 rounded-md bg-ink px-5 text-body font-medium whitespace-nowrap text-canvas transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           {label}
         </button>
