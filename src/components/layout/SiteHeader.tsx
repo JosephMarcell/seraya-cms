@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { BagButton } from "@/components/cart/BagButton";
@@ -22,7 +23,11 @@ export function SiteHeader({
       data-overlay={header.transparentOverHero || undefined}
       className={`${header.sticky ? "sticky top-0" : "relative"} z-40 h-14 border-b border-line bg-white text-ink transition-[background-color,border-color,color] duration-200 lg:h-[72px]`}
     >
-      {header.transparentOverHero && <HeaderScrollState />}
+      {header.transparentOverHero && (
+        <Suspense fallback={null}>
+          <HeaderScrollState />
+        </Suspense>
+      )}
       <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-4 lg:px-12">
         <div className="flex items-center">
           <MobileMenu brand={brand} links={header.navLinks} tagline={header.mobileTagline} />
